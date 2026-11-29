@@ -1,23 +1,30 @@
 [
     {
-        "id": "sommer",
-        "title": "Sommer (Beispiel)",
-        "topic": "Sommer",
+        "id": "set1",
+        "title": "Set 1",
+        "topic": "Set 1",
         "bpm": 90,
-        "lines": ["Sommer", "Zimmer", "Sonne", "Wonne", "Eis", "heiß", "Meer", "mehr", "Nacht", "Pracht", "Wind", "Kind"]
+        "lines": ["gehen", "stehen", "schwimmen", "Stimmen", "laufen", "saufen", "rufen", "Stufen", "Nacht", "lacht", "wehen", "verstehen"]
     },
     {
-        "id": "essen",
-        "title": "Essen (Beispiel)",
-        "topic": "Essen",
+        "id": "set2",
+        "title": "Set 2",
+        "topic": "Set 2",
         "bpm": 90,
-        "lines": ["Brot", "rot", "Käse", "Gemüse", "Suppe", "Gruppe", "Kuchen", "suchen", "Teller", "schneller", "Hunger", "Wunder"]
+        "lines": ["flöten", "Klöten", "rennen", "pennen", "falle", "Schnalle", "Kuchen", "suchen", "wiegen", "fliegen", "höre", "verstöre"]
     },
     {
-        "id": "alltag",
-        "title": "Alltag (Beispiel)",
-        "topic": "Alltag",
+        "id": "set3",
+        "title": "Set 3",
+        "topic": "Set 3",
         "bpm": 90,
-        "lines": ["Montag", "Tag", "Wecker", "Bäcker", "Bus", "Schluss", "Pause", "Hause", "Zeit", "weit", "Büro", "froh"]
+        "lines": ["feiern", "Eiern", "grüßen", "versüßen", "klecker", "Bäcker", "friere", "giere", "lachen", "wachen", "saus", "Nikolaus"]
+    },
+    {
+        "id": "set4",
+        "title": "Set 4",
+        "topic": "Set 4",
+        "bpm": 90,
+        "lines": ["mecker", "Wecker", "sehen", "drehen", "zählen", "wählen", "Pause", "sause", "vergessen", "erpressen", "Mikroskop", "flog"]
     }
 ]

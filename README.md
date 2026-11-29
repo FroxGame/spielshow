@@ -232,9 +232,9 @@ https://youtu.be/2PX22Zyvbe4?si=CW9G_m8nL6mKYopb
 1. Du sagst
 2. Merken - fertig
 3. Die Mitte
-4. Teekesselchen
+4. Teekesselchen - fertig
 5. Flaggen bauen - fertig
-6. Rap Battle
+6. Rap Battle - fertig
 7. Diagramme - fertig
 8. Beugen
 9. Songtexte vervollständigen

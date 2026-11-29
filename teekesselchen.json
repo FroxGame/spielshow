@@ -1,64 +1,94 @@
 {
   "rounds": [
     {
-      "id": "schreiben",
-      "answer": "Stift",
-      "category1": "etwas auf das man schreiben kann",
-      "category2": "Teil einer Pflanze"
+      "id": "pantheon",
+      "answer": "Pantheon",
+      "category1": "Eine Gebäudeart",
+      "category2": "Ein League of Legends Champion"
     },
     {
-      "id": "pflanze",
-      "answer": "Blatt",
-      "category1": "Teil einer Pflanze",
-      "category2": "etwas das man wegwerfen kann"
+      "id": "absatz",
+      "answer": "Abasatz",
+      "category1": "Teil eines Schuhs",
+      "category2": "etwas in einem Text"
     },
     {
-      "id": "bank",
-      "answer": "Bank",
-      "category1": "etwas zum Sitzen im Park",
-      "category2": "etwas zum Geld aufbewahren"
+      "id": "fuchs",
+      "answer": "fuchs",
+      "category1": "Raubtier",
+      "category2": "ein bestimmtes Pferd"
     },
     {
-      "id": "mauer",
-      "answer": "Mauer",
-      "category1": "etwas das man bauen kann",
-      "category2": "etwas das man überqueren muss"
+      "id": "orange",
+      "answer": "Orange",
+      "category1": "Frucht",
+      "category2": "Farbe"
     },
     {
-      "id": "boot",
-      "answer": "Boot",
-      "category1": "etwas das auf dem Wasser fährt",
-      "category2": "etwas das man anziehen kann"
+      "id": "raupe ",
+      "answer": "Raupe",
+      "category1": "Baustellenfahrzeug",
+      "category2": "Insekt"
     },
     {
-      "id": "fuss",
-      "answer": "Fuss",
-      "category1": "Teil des Körpers",
-      "category2": "etwas das man treten kann"
+      "id": "bremse",
+      "answer": "Bremse",
+      "category1": "Insekt",
+      "category2": "Teil eines Fahrzeugs"
     },
     {
-      "id": "salz",
-      "answer": "Salz",
-      "category1": "etwas zum Würzen",
-      "category2": "etwas das im Meer ist"
+      "id": "kiefer",
+      "answer": "Kiefer",
+      "category1": "Baumart",
+      "category2": "Teil des Mundes"
     },
     {
-      "id": "teich",
-      "answer": "Teich",
-      "category1": "etwas mit Wasser",
-      "category2": "etwas das man graben kann"
+      "id": "nagel",
+      "answer": "Nagel",
+      "category1": "Teil der Hand",
+      "category2": "Baumaterial"
     },
     {
-      "id": "kamm",
-      "answer": "Kamm",
-      "category1": "etwas zum Kämmen",
-      "category2": "Teil eines Gebirges"
+      "id": "krone",
+      "answer": "Krone",
+      "category1": "Kopfbedeckung",
+      "category2": "Teil eines Baums"
     },
     {
-      "id": "licht",
-      "answer": "Licht",
-      "category1": "etwas das man anzünden kann",
-      "category2": "das Gegenteil von Dunkel"
+      "id": "flügel",
+      "answer": "Flügel",
+      "category1": "Teil eines Vogels",
+      "category2": "Instrument"
+    },
+    {
+      "id": "maus",
+      "answer": "Maus",
+      "category1": "Nagetier",
+      "category2": "Computerzubehör"
+    },
+    {
+      "id": "rock",
+      "answer": "Rock",
+      "category1": "Musikrichtung",
+      "category2": "Kleidungsstück"
+    },
+    {
+      "id": "hahn",
+      "answer": "Hahn",
+      "category1": "etwas im Bad",
+      "category2": "Tier"
+    },
+    {
+      "id": "decke",
+      "answer": "Decke",
+      "category1": "Teil eines Raumes",
+      "category2": "etwas im Bett"
+    },
+    {
+      "id": "linse",
+      "answer": "Linse",
+      "category1": "Teil einer Kamera",
+      "category2": "Hülsenfrucht"
     }
   ]
 }
