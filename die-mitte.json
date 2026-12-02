@@ -5,5 +5,10 @@
     { "id": "rhein", "question": "Wie lang ist der Rhein?", "answer": 1233, "unit": "Kilometer" },
     { "id": "mauerfall", "question": "In welchem Jahr fiel die Berliner Mauer?", "answer": 1989, "unit": "" },
     { "id": "mond", "question": "Wie weit ist der Mond im Mittel von der Erde entfernt?", "answer": 384400, "unit": "Kilometer" },
-    { "id": "herz", "question": "Wie oft schlägt ein menschliches Herz ungefähr pro Tag?", "answer": 100000, "unit": "Schläge" }
+    { "id": "herz", "question": "Wie oft schlägt ein menschliches Herz ungefähr pro Tag?", "answer": 100000, "unit": "Schläge" },
+    { "id": "erdumfang", "question": "Wie groß ist der Erdumfang am Äquator?", "answer": 40075, "unit": "Kilometer" },
+    { "id": "atlantik", "question": "Wie groß ist der Atlantische Ozean?", "answer": 106460000, "unit": "Quadratkilometer" },
+    { "id": "pyramiden", "question": "Wie viele Pyramiden gibt es in Ägypten?", "answer": 130, "unit": "" },
+    { "id": "faultier", "question": "Wie lange braucht ein Faultier, um sein Essen zu verdauen?", "answer": 14, "unit": "Tage" },
+    {"id" : "bleistift", "question": "Wie lang ist Linie, die man mit einem durchschnittlichen Bleistift zeichnen kann?", "answer": 56000, "unit": "Meter" }
 ]

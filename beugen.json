@@ -1,7 +1,18 @@
 [
-    { "id": "b1", "verb": "gehen", "form": "2. Person Plural Passiv Plusquamperfekt", "answer": "ihr wart gegangen worden" },
-    { "id": "b2", "verb": "sehen", "form": "1. Person Singular Aktiv Futur II", "answer": "ich werde gesehen haben" },
-    { "id": "b3", "verb": "laufen", "form": "3. Person Plural Aktiv Perfekt", "answer": "sie sind gelaufen" },
-    { "id": "b4", "verb": "geben", "form": "2. Person Singular Aktiv Präteritum", "answer": "du gabst" },
-    { "id": "b5", "verb": "nehmen", "form": "1. Person Plural Aktiv Plusquamperfekt", "answer": "wir hatten genommen" }
+    { "id": "b1", "verb": "essen", "form": "1. Person Singular Präsens Aktiv Indikativ", "answer": "ich esse" },
+    { "id": "b2", "verb": "schlafen", "form": "1. Person Plural Futur I Aktiv Konjunktiv II", "answer": "wir würden schlafen" },
+    { "id": "b3", "verb": "vergessen", "form": "3. Person Singular Perfekt Passiv Indikativ", "answer": "er/sie/es ist vergessen worden" },
+    { "id": "b4", "verb": "fotografieren", "form": "2. Person Singular Präteritum Aktiv Indikativ", "answer": "du fotografiertest" },
+    { "id": "b5", "verb": "aufäumen", "form": "3. Person Plural Plusquamperfekt Passiv Konjunktiv II", "answer": "sie wären aufgeäumt worden" },
+    { "id": "b6", "verb": "gehen", "form": "2. Person Plural Plusquamperfekt Passiv Indikativ", "answer": "ihr wart gegangen worden" },
+    { "id": "b7", "verb": "sehen", "form": "1. Person Singular Futur II Aktiv Indikativ", "answer": "ich werde gesehen haben" },
+    { "id": "b8", "verb": "laufen", "form": "3. Person Plural Perfekt Aktiv Indikativ", "answer": "sie sind gelaufen" },
+    { "id": "b9", "verb": "geben", "form": "2. Person Singular Präteritum Aktiv Indikativ", "answer": "du gabst" },
+    { "id": "b10", "verb": "nehmen", "form": "1. Person Plural Plusquamperfekt Aktiv Indikativ", "answer": "wir hatten genommen" },
+    { "id": "b11", "verb": "sein", "form": "1. Person Singular Präsens Aktiv Konjunktiv I", "answer": "ich sei" },
+    { "id": "b12", "verb": "reinscheißen", "form": "3. Person Plural Perfekt Aktiv Indikativ", "answer": "wir haben reingeschissen"},
+    { "id": "b13", "verb": "hängen", "form": "2. Person Singular Futur I Aktiv Konjunktiv II", "answer": "du würdest hängen"},
+    { "id": "b14", "verb": "senden", "form": "3. Person Singular Präteritum Aktiv Indikativ", "answer": "er/sie/es sendete/ er/sie/es sandte"},
+    { "id": "b15", "verb": "bitten", "form": "1. Person Plural Plusquamperfekt Passiv Konjunktiv II", "answer": "wir wären gebeten worden" },
+    { "id": "b16", "verb": "schaffen", "form": "3. Person Plural Futur II Aktiv Indikativ", "answer": "sie werden geschafft haben" }
 ]
