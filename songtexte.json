@@ -1,20 +1,68 @@
 [
     {
-        "id": "beispiel-entchen",
-        "title": "Alle meine Entchen (Beispiel)",
-        "part": "Strophe 1",
-        "lyrics": "Alle meine Entchen\nschwimmen auf dem See,\nschwimmen auf dem See,\nKöpfchen in das Wasser,\nSchwänzchen in die Höh."
+        "id": "rocketman",
+        "title": "Rocket Man (Elton John)",
+        "part": "Chorus",
+        "lyrics": "And I think it's gonna be a long, long time\n'til touchdown brings me 'round again to find\n I'm not the man they think I am at home\nOh, no, no, no\n I'm a rocket man\n Rocket man burnin' out his fuse up here alone"
     },
     {
-        "id": "beispiel-hase",
-        "title": "Hänschen klein (Beispiel)",
-        "part": "Strophe 1",
-        "lyrics": "Hänschen klein\nging allein\nin die weite Welt hinein.\nStock und Hut\nsteht ihm gut,\nist ganz wohlgemut."
+        "id": "basketcase",
+        "title": "Basket Case (Green Day)",
+        "part": "Chorus 1",
+        "lyrics": "Sometimes I give myself the creeps\n Sometimes my mind plays tricks on me\nIt all keeps adding up\nI think I′m cracking up\nAm I just paranoid or am I just stoned?"
     },
     {
-        "id": "beispiel-mond",
-        "title": "Der Mond ist aufgegangen (Beispiel)",
+        "id": "thebest",
+        "title": "The Best (Tina Turner)",
+        "part": "Chorus 1/2",
+        "lyrics": "You're simply the best\nBetter than all the rest\nBetter than anyone\nAnyone I ever met\nI'm stuck on your heart\nI hang on every word you say\nTear us apart? No, no\nBaby, I would rather be dead"
+    },
+    {
+        "id": "itsmylife",
+        "title": "It's my Life (Bon Jovi)",
+        "part": "Chorus 1/2",
+        "lyrics": "It's my life, it's now or never\n But I ain't gonna live forever\n I just wanna live while I'm alive\n(It's my life) My heart is like an open highway\nLike Frankie said, I did it my way\nI just wanna live while I'm alive\nIt's my life"
+    },
+    {
+        "id": "listentoyourheart",
+        "title": "Listen to Your Heart (Roxette)",
+        "part": "Chorus",
+        "lyrics": "Listen to your heart\nWhen he's calling for you\nListen to your heart\nThere's nothing else you can do\nI don't know where you're going\nAnd I don't know why\nBut listen to your heart\nBefore you tell him goodbye"
+    },
+    {
+        "id": "dontstopbelieving",
+        "title": "Don't Stop Believin' (Journey)",
+        "part": "Strophe 3+4",
+        "lyrics": "Workin' hard to get my fill\nEverybody wants a thrill\nPayin' anything to roll the dice\nJust one more time\nSome will win, some will lose\nSome were born to sing the blues\nOh, the movie never ends\nIt goes on and on, and on, and on"
+    },
+    {
+        "id": "pianoman",
+        "title": "Piano Man (Billy Joel)",
+        "part": "Strophe 2",
+        "lyrics": "Now John at the bar is a friend of mine\nHe gets me my drinks for free\nAnd he's quick with a joke or to light up your smoke\nBut there's someplace that he'd rather be\nHe says, 'Bill, I believe this is killing me.'\nAs the smile ran away from his face\n'Well I'm sure that I could be a movie star\nIf I could get out of this place'"
+    },
+    {
+        "id": "likeaprayer",
+        "title": "Like a Prayer (Madonna)",
+        "part": "Chorus 1/2",
+        "lyrics": "When you call my name\nIt's like a little prayer\nI'm down on my knees\nI wanna take you there\nIn the midnight hour\nI can feel your power\nJust like a prayer\nYou know I'll take you there"
+    },
+    {
+        "id": "badguy",
+        "title": "Bad Guy (Billie Eilish)",
+        "part": "Pre-Chorus",
+        "lyrics": "So you're a tough guy\nLike it really rough guy\nJust can't get enough guy\nChest always so puffed guy\nI'm that bad type\nMake your mama sad type\nMake your girlfriend mad tight\nMight seduce your dad type\nI'm the bad guy, duh"
+    },
+    {
+        "id": "rollinginthedeep",
+        "title": "Rolling in the Deep (Adele)",
+        "part": "Chorus 1/2",
+        "lyrics": "We could have had it all\nRolling in the deep\nYou had my heart inside of your hand\nAnd you played it, to the beat"
+    },
+    {
+        "id": "africa",
+        "title": "Africa (Toto)",
         "part": "Strophe 1",
-        "lyrics": "Der Mond ist aufgegangen,\ndie goldnen Sternlein prangen\nam Himmel hell und klar;\nder Wald steht schwarz und schweiget,\nund aus den Wiesen steiget\nder weiße Nebel wunderbar."
+        "lyrics": "I hear the drums echoing tonight\nBut she hears only whispers of some quiet conversation\nShe's coming in, 12:30 flight\nThe moonlit wings reflect the stars that guide me towards salvation\nI stopped an old man along the way\nHoping to find some old forgotten words or ancient melodies\nHe turned to me as if to say, 'Hurry boy, it's waiting there for you'"
     }
 ]

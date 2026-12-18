@@ -1,8 +1,62 @@
 [
-    { "id": "urlaub", "question": "Wo würdest du am liebsten Urlaub machen?", "options": ["Strand", "Berge", "Großstadt", "Zu Hause auf dem Sofa"] },
-    { "id": "superkraft", "question": "Welche Superkraft hättest du am liebsten?", "options": ["Fliegen", "Unsichtbar sein", "Gedanken lesen", "Zeit anhalten"] },
-    { "id": "fruehstueck", "question": "Was ist dein perfektes Frühstück?", "options": ["Brötchen mit Aufstrich", "Müsli", "Rührei mit Speck", "Nur Kaffee"] },
-    { "id": "freitagabend", "question": "Wie verbringst du am liebsten einen Freitagabend?", "options": ["Party", "Serien schauen", "Mit Freunden essen", "Früh schlafen"] },
-    { "id": "haustier", "question": "Welches Haustier würdest du wählen?", "options": ["Hund", "Katze", "Fische", "Gar keins"] },
-    { "id": "lotto", "question": "Was machst du zuerst nach einem Lottogewinn?", "options": ["Kündigen", "Weltreise", "Haus kaufen", "Erstmal niemandem erzählen"] }
+    { 
+        "id": "urlaub", 
+        "question": "Wo würdest du am liebsten Urlaub machen?", 
+        "options": ["Strand", "Berge", "Großstadt", "Backpacken"] 
+    },
+    {
+        "id": "technikgeschichte",
+        "question": "Welche Großstadt nahm 1832 die erste städtische Straßenbahnlinie in Betrieb?",
+        "options": ["London", "New York", "Berlin", "Wien"]
+    },
+    { 
+        "id": "superkraft", 
+        "question": "Welche Superkraft hättest du am liebsten?", 
+        "options": ["Fliegen", "Unsichtbar sein", "Gedanken lesen", "Zeit anhalten"] 
+    },
+    { 
+        "id": "fruehstueck", 
+        "question": "Was ist dein perfektes Frühstück?", 
+        "options": ["Brötchen mit Aufstrich", "Müsli", "Rührei mit Speck", "Nur Kaffee"] 
+    },
+    {
+        "id": "anatomie",
+        "question": "Welches Gewebe im menschlichen Auge kommt als eines der wenigen ohne Blutgefäße aus?",
+        "options": ["Netzhaut", "Lederhaut", "Hornhaut", "Regenbogenhaut"]
+    },
+    { 
+        "id": "freitagabend", 
+        "question": "Wie verbringst du am liebsten einen Freitagabend?", 
+        "options": ["Party", "Serien schauen", "Mit Freunden treffen", "Früh schlafen"] 
+    },
+    { 
+        "id": "haustier", 
+        "question": "Welches Haustier würdest du wählen?", 
+        "options": ["Kanarienvogel", "Gans", "Fische", "Hamster"] 
+    },
+    {
+        "id": "klavier",
+        "question": "Wie viele Tasten hat ein Klavier?",
+        "options": ["78", "86", "82", "88"]
+    },
+    { 
+        "id": "lotto", 
+        "question": "Was machst du zuerst nach einem Lottogewinn?", 
+        "options": ["Kündigen", "Weltreise", "Haus kaufen", "Erstmal niemandem erzählen"] 
+    },
+    { 
+        "id": "jahreszeit",
+        "question": "Welche Jahreszeit magst du am liebsten?",
+        "options": ["Frühling", "Sommer", "Herbst", "Winter"]
+    },
+    {
+        "id": "falchion",
+        "question": "Was ist ein Falchion?",
+        "options": ["Ein Schwert", "Ein Tier", "Ein Gericht", "Ein Kleidungsstück"]
+    },
+    {
+        "id": "schauspieler",
+        "question": "Welche*n Schauspieler*in magst du am meisten?",
+        "options": ["Dwayne Johnson", "Julia Roberts", "Robert Pattinson", "Scarlett Johansson"]
+    }
 ]

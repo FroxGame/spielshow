@@ -1,5 +1,5 @@
 {
-    "Zeichentrick-/ Animationsfilme und ihre Studios": {
+    "Zeichentrick-/ Animationsfilme und ihre Studios(07.11.26)": {
         "categories": ["DreamWorks", "Pixar", "Universal", "Disney"],
         "terms": [
             { "term": "Ab durch die Hecke", "category": "DreamWorks" },
@@ -24,7 +24,7 @@
             { "term": "In einem Land vor unserer Zeit", "category": "Universal" }
         ]
     },
-    "Items in Spielen": {
+    "Items in Spielen(07.11.26)": {
         "categories": ["Minecraft", "Factorio", "Terraria", "Satisfactory"],
         "terms": [
             { "term": "Förderband-Splitter", "category": "Satisfactory" },

@@ -154,6 +154,11 @@ Sonderfälle: gleicher Abstand = beide Teams bekommen einen Punkt (Admin vergibt
 Nach der Umsetzung: `npm run check` ausführen (der Agent macht das auch) und das Spiel einmal mit Admin-, Spieler- und Zuschauerfenster durchspielen. Der Agent nennt dir, was er nicht im Browser prüfen konnte.
 
 # 📝 Nächste TODOs:
+
+1. Coinflip einbauen
+2. Max Punktzahl veränderbar machen
+3. Diagramme Spiel verbessern (Mechanik verbessern)
+4. Dokument anlegen, in dem einfach immer die 9 Spiele für die nächste Spielshow drinstehen, damit die Animation darauf abgestimmt werden kann
 2. Frage zu Bild
 4. 10 gegen Willy
 5. Size it up
@@ -228,8 +233,10 @@ https://youtu.be/2PX22Zyvbe4?si=CW9G_m8nL6mKYopb
 8. Das kam bei Discord nicht an - keine Fehler - 4/5 auch gut als letztes Spiel
 9. Promis raten - Buzzer villeicht nicht verschieben - 4/5 -> andere Sachen z.B. Viedeospielcharaktere oder so -> Buzzer sitzt jetzt fest unten. Neue Inhalte: Bilder und Namen in `public/games/promis/` bzw. `drudel/` austauschen
 
-# Spiele für Spielshow am 29.11.26/Dezember
-1. Du sagst
+- alle Inhalte die gespielt wurden habe ich eingetragen
+
+# Spiele für Spielshow am 28.12.26
+1. Du sagst - fertig
 2. Merken - fertig
 3. Die Mitte - fertig
 4. Teekesselchen - fertig
@@ -237,4 +244,4 @@ https://youtu.be/2PX22Zyvbe4?si=CW9G_m8nL6mKYopb
 6. Rap Battle - fertig
 7. Diagramme - fertig
 8. Beugen - fertig
-9. Songtexte vervollständigen
+9. Songtexte vervollständigen - fertig
