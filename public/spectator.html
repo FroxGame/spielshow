@@ -7,6 +7,7 @@
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="/shared/shared.css">
     <script src="/shared/shared.js"></script>
+    <script src="/shared/coinflip.js"></script>
     <script src="/shared/diagram.js"></script>
     <script src="/shared/rap-battle.js"></script>
     <style>
@@ -63,8 +64,7 @@
             padding: 0 !important;
             overflow: hidden;
         }
-        body.fullscreen-mode header,
-        body.fullscreen-mode #teams-overview {
+        body.fullscreen-mode header {
             display: none !important;
         }
         body.fullscreen-mode #spectator-content {
@@ -180,45 +180,11 @@
             color: #a4b0be;
         }
 
-        #teams-overview {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            max-width: 1400px;
-            margin: 0 auto 20px;
-        }
-
-        .team-panel,
         #spectator-content {
             background: #1d202b;
             border: 1px solid #303646;
             border-radius: 10px;
             padding: 18px;
-        }
-
-        .team-panel {
-            border-top: 5px solid var(--team-color);
-        }
-
-        .team-panel-header {
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: baseline;
-        }
-
-        .team-panel h2 {
-            margin-bottom: 4px;
-        }
-
-        .show-score {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--team-color);
-        }
-
-        .team-players {
-            color: #b9c1d0;
         }
 
         #spectator-content {
@@ -342,17 +308,12 @@
             }
 
             header,
-            #teams-overview,
             #spectator-notes {
                 display: block;
             }
 
             header {
                 margin-bottom: 16px;
-            }
-
-            .team-panel + .team-panel {
-                margin-top: 12px;
             }
 
             .spectator-notes-team + .spectator-notes-team {
@@ -447,8 +408,6 @@
         </div>
         <strong id="current-screen"></strong>
     </header>
-
-    <section id="teams-overview"></section>
     <div id="game-timer" class="sp-timer sp-timer-large"></div>
     <div id="game-scorebar" class="sp-scorebar sp-large" style="display: none; max-width: 1400px;"></div>
     <div id="game-buzzer-banner" class="sp-buzzer-banner" style="max-width: 1400px;"></div>
@@ -457,6 +416,8 @@
 
     <script>
         const socket = io();
+
+        Spielshow.initCoinflip(socket);
         const gameChrome = Spielshow.createSpectatorChrome({
             scorebar: document.getElementById('game-scorebar'),
             buzzerBanner: document.getElementById('game-buzzer-banner'),
@@ -513,26 +474,6 @@
         });
 
         function renderTeams(state) {
-            const overview = document.getElementById('teams-overview');
-            overview.innerHTML = '';
-
-            Object.entries(state.teams || {}).forEach(([teamName, team]) => {
-                const players = Object.values(state.players || {})
-                    .filter(player => player.team === teamName)
-                    .map(player => player.name);
-                const panel = document.createElement('article');
-                panel.className = 'team-panel';
-                panel.style.setProperty('--team-color', team.color || '#a4b0be');
-                panel.innerHTML = `
-                    <div class="team-panel-header">
-                        <h2>${teamName}</h2>
-                        <span class="show-score">${team.score} / 5</span>
-                    </div>
-                    <div class="team-players">${players.length ? players.join(' &middot; ') : 'Noch keine Spieler verbunden'}</div>
-                `;
-                overview.appendChild(panel);
-            });
-
             const score = document.getElementById('spectator-alltime-score');
             if (score) {
                 const waitingSlot = document.getElementById('spectator-waiting-score');

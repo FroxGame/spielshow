@@ -47,6 +47,7 @@ server/
     screens.js               Spielwechsel, Spiel starten (Intro-Animation)
     notes.js                 Team-Textfelder (Notizen), globaler Schalter
     timer.js                 globaler manueller Timer
+    coinflip.js              globaler Coinflip (Admin wirft, Server würfelt, Animation bei allen)
     game-controls.js         Generische Events: Punkte, Reset, Buzzer
     safe-socket.js           fängt Fehler in Handlern ab, loggt den Event-Namen
   games/<spiel>.js           ein Modul pro Spiel. image-guess.js ist die Basis für Promis/Drudel
@@ -55,6 +56,7 @@ public/
   admin.html                 Admin-Shell
   spectator.html             Zuschauer-Shell
   shared/shared.js|css       gemeinsame Bausteine, globales Objekt `Spielshow`
+  shared/coinflip.js         Münzwurf-Overlay (alle Seiten) und Admin-Panel
   games/<clientModule>-admin|player|spectator.html
 tests/smoke.js               Rauchtest (jedes Spiel automatisch)
 tests/check-html.js          Syntax der Seiten-Skripte, verwaiste Element-IDs, alte Events
@@ -86,7 +88,7 @@ ode tools/flaggen-builder.js erzeugt (Flaggen in 	ools/flaggen-data.js, Bauteile
 | 14 | BUCHSTABENSALAT | buchstabensalat | Buzzer, Schritt-Takt, Lösung im Server | **Buzzer + Spiel-Takt (beste Vorlage)** |
 | 15 | TEEKESSELCHEN | teekesselchen | Beide Teams gleichzeitig, je Team Spieler 1 = Bedeutung 1, Spieler 2 = Bedeutung 2 (privat), jeder trägt ein Wort ein, Admin gibt frei (Teampartner sehen sich), Buzzer | **private Daten pro Spieler, Phasen** |
 | 16 | BEUGEN | beugen | Buzzer erst nach "Form zeigen", max. 7, Lösung nur im Server (`beugen.json`) | einfache Runden mit Aufdeck-Schritten |
-| 17 | DIAGRAMME | diagramme | Diagramm weiterzeichnen per Klick, Zeichner je Team, Auswertung als Abweichung, `layout: 'medium'`, max. 5 (`diagramme.json`) | **private Live-Daten pro Empfänger** (`diagrammeView`), gemeinsamer Canvas-Baustein `public/shared/diagram.js` |
+| 17 | DIAGRAMME | diagramme | Diagramm weiterzeichnen per Ziehen (ein Wert je Zeitpunkt, Abschnitte übermalbar, nach Erreichen des rechten Rands 10 senkrecht nachziehbare Stellen ohne dauerhaft sichtbare Punkte, Rückgängig je Strich), Zeichner je Team, Auswertung als Abweichung, `layout: 'medium'`, max. 5 (`diagramme.json`) | **private Live-Daten pro Empfänger** (`diagrammeView`), gemeinsamer Canvas-Baustein `public/shared/diagram.js` |
 | 18 | RAP_BATTLE | rap-battle | Rappender sieht nur Reimwörter (aktuelle + 2 nächste Zeilen) zu synthetischem Beat, Teams tippen 12 Wörter und markieren sie, Admin gibt Rap per Button frei, ohne Limit (`rap-battle.json`) | **private Ansichten je Rolle** (`rapBattleView`), Takt-Animation und Beat im Client (`public/shared/rap-battle.js`), Server gibt nur `startAt` und Tempo vor |
 | 19 | SONGTEXTE | songtexte | Songtext-Abschnitt Wort für Wort aufdecken, 3 Startwörter, max. 5, nächstes Wort nur an Admins (`songtexteNextWord`) (`songtexte.json`) | **Aufdecken Schritt für Schritt mit Admin-Vorschau** |
 | 20 | DU_SAGST | du-sagst | Frage mit 4 Antworten, je Team Antwortender + Einschätzender (vom Admin per Dropdown vergeben, bleiben über Fragen hinweg), Auswahl änderbar bis "Schließen", Antworten und Einschätzungen getrennt aufdecken, max. 5 (`du-sagst.json`) | **Live-Übersicht nur für Admin und Zuschauer** (`duSagstOverview`), Rollen über `addStateDecorator` nach Teamwechseln nachziehen |
@@ -100,7 +102,7 @@ Baue das **nicht** in ein Spiel. Es ist für jedes Spiel schon da.
 | Funktion | Wo sichtbar | Wie es funktioniert |
 |----------|-------------|---------------------|
 | Start-Button mit Spielname | Admin | aus `/games.json`, Text "<Nr>. <title> starten" |
-| Intro-Animation (Spielnummer + Name) | alle | `adminStartGame` sendet `gameIntro` |
+| Intro-Animation (Spielnummer + Name) | Admin, Zuschauer, Spieler mit Team | `adminStartGame` sendet `gameIntro`. Die Nummer kommt aus `spielreihenfolge.txt` (Projektroot): genau 9 Spiele, Zeile 1-9 = "Spiel 1-9", alle anderen Spiele zeigen "Spiel 0". Die Datei wird bei jedem Start neu gelesen (`server/show-order.js`, Pfad per `SHOW_ORDER_FILE` überschreibbar). Ein neues Spiel muss dafür nichts tun, nur in der Datei auftauchen, wenn es in der Show laufen soll |
 | Punkteleiste je Team ("n / max" oder nur "n") | Spieler, Zuschauer | liest `gameState[stateKey].scores` und `maxScore` |
 | Punkte +1 / -1 je Team | Admin | Event `adminAddGamePoint { team, amount }`, begrenzt auf 0..`maxScore` |
 | **Reset-Button "Spiel zurücksetzen"** (mit Rückfrage) | Admin | Event `adminResetGame` → `reset()` des Moduls. **Setzt alles inklusive Punkte auf den Startzustand.** Jedes Spiel hat ihn |
@@ -109,6 +111,9 @@ Baue das **nicht** in ein Spiel. Es ist für jedes Spiel schon da.
 | Buzzer-Anzeige + Ton | Zuschauer | wenn `buzzer: true` |
 | Textfelder (Notizen) für Teams | Spieler unten, Zuschauer | **global**, vom Admin im Dashboard ein-/ausschaltbar (`adminSetNotesEnabled`, `gameState.notesEnabled`, Standard aus). Ein Spiel tut dafür nichts |
 | **Timer** (manuell, optional) | Admin-Dashboard, Spieler, Zuschauer | **global**, nicht pro Spiel. Admin schaltet ihn ein (Checkbox), stellt die Zeit ein (Standard 30 s), bedient Start/Fortsetzen, Pause, Zurücksetzen. Spieler und Zuschauer sehen nur die Zeit (m:ss), rot ab 10 s. Zustand in gameState.timer { enabled, duration, remaining, running }, Events dminSetTimerEnabled, dminSetTimerDuration, dminStartTimer, dminPauseTimer, dminResetTimer. Nach Ablauf passiert **nichts** automatisch (stoppt bei 0:00). Ein Spiel muss dafür nichts tun und darf keinen eigenen Anzeige-Timer bauen |
+| **Coinflip** | Admin-Dashboard (Panel), Overlay bei Admin, Spieler, Zuschauer | **global**, in jedem Spiel verfügbar. Admin kann optional beide Seiten beschriften (leer = Kopf/Zahl) und wirft per Button (`adminCoinflip { heads, tails }`). Der Server bestimmt das Ergebnis und sendet das Ereignis `coinflip` an Admin, Zuschauer und angemeldete Spieler (nicht im `gameState`). Ein Spiel muss dafür nichts tun |
+| **Spieler ohne Team** | Spieler | sehen nur "Du bist noch keinem Team zugewiesen" und nichts vom Spiel (kein Spielinhalt, Punkte, Buzzer, Timer, Textfelder, Intro, Coinflip). Spielwechsel-Intro und Coinflip gehen serverseitig nur an Admin, Zuschauer und Spieler mit Team (`ctx.audienceIds()`). Neue Ereignisse an Spieler schicken: `audienceIds()` nutzen, nicht `io.emit`. Der Rest läuft im Client (`body.no-team` in `index.html`). Ein Spiel muss dafür nichts tun |
+| **Max-Punktzahl ändern** | Admin (Spielsteuerung: Feld + Speichern, 0 = unbegrenzt), wirkt bei allen | Event `adminSetMaxScore { value }` (0..999). Der aktuelle Wert je Spiel liegt in `gameState.maxScores[<id>]` (`null` = unbegrenzt) und wird bei Reset auf den Startwert (`maxScore` des Moduls) zurückgesetzt. Zu hohe Punktestände werden gekappt. Spiele mit Gewinnregel lesen das Limit mit `ctx.getMaxScore(id)` (nie die Konstante) und ergänzen optional `onMaxScoreChanged()`. Clients lesen es mit `Spielshow.getMaxScore(state, game)`, nie `game.maxScore` (das ist nur der Startwert) |
 | Teamzuweisung, Umbenennen, Gesamtwertung | Admin | Kern |
 | Admin-Schutz, Fehlerabfang in Handlern | Server | `isAdmin`, `safe-socket.js` |
 
@@ -203,13 +208,14 @@ module.exports = function createMeinSpielGame(ctx) {
 
 | Feld | Bedeutung |
 |------|-----------|
-| `maxScore` | Höchstpunktzahl. Standard 5. Eine Zahl für ein anderes Limit (z. B. 7). **`null` = unbegrenzt, Anzeige nur "n"** (so bei Kategorien, Diktat, Malen, Bingo, Discord, Realität, Partnerwissen). Frage den Nutzer, nimm nie still den Standard an |
+| `maxScore` | **Startwert** der Höchstpunktzahl (der Admin kann sie im Spiel ändern, siehe Abschnitt 4). Standard 5. Eine Zahl für ein anderes Limit (z. B. 7). **`null` = unbegrenzt, Anzeige nur "n"** (so bei Kategorien, Diktat, Malen, Bingo, Discord, Realität, Partnerwissen). Frage den Nutzer, nimm nie still den Standard an |
 | `layout` | `'default'` (schmal, 500 px), `'medium'` (750 px), `'wide'` (1400 px), `'fullscreen'` (Vollbild, wie Karte). Gilt für die Spieler-Shell. Die Zuschauer-Shell kennt nur Vollbild |
 | `buzzer: true` | aktiviert Buzzer. Dazu State-Felder `buzzerLocked: false, buzzerWinner: null, buzzerTeam: null` in `createState()` und in `reset()` mitführen |
 | `canBuzz()` | `true`, wenn gerade gebuzzert werden darf (z. B. `phase === 'PLAYING'`). Steuert auch `buzzerOpen` |
 | `onBuzz(player)` | nach einem gültigen Buzz (z. B. Timer pausieren) |
 | `onBuzzerReset()` | wenn der Admin den Buzzer freigibt |
-| `onScoreChanged(team)` | nach `adminAddGamePoint`, vor dem Senden. Für Gewinnregeln (z. B. bei Limit Buzzer sperren) |
+| `onScoreChanged(team)` | nach `adminAddGamePoint`, vor dem Senden. Für Gewinnregeln (z. B. bei Limit Buzzer sperren). Limit immer per `ctx.getMaxScore(id)` lesen |
+| `onMaxScoreChanged()` | nachdem der Admin die Max-Punktzahl geändert hat (Punkte sind schon gekappt). Gewinnregeln neu auswerten |
 | `emitUpdates()` | wird nach Punkte/Reset zusätzlich aufgerufen, wenn das Spiel Sonderkanäle (`io.to(...)`) nutzt |
 | `onScreenEnter()` | wenn dieses Spiel aktiv wird (nach `stateUpdate`) |
 | `onPlayerRegistered()` | wenn sich ein Spieler anmeldet, während dieses Spiel läuft (private Ansichten nachsenden) |
@@ -270,7 +276,7 @@ module.exports = function createMeinBilderSpiel(ctx) {
 
 ### 5.7 Registry
 
-`server/registry.js`: `require('./games/<spiel>')` in `GAME_FACTORIES` an der gewünschten Stelle. Die Position ist die Spielnummer im Intro und auf dem Start-Button. Mehr ist serverseitig nicht nötig.
+`server/registry.js`: `require('./games/<spiel>')` in `GAME_FACTORIES` an der gewünschten Stelle. Die Position bestimmt nur die Nummer auf dem Start-Button im Admin (`/games.json`). Die Nummer in der Intro-Animation kommt aus `spielreihenfolge.txt`. Trage das neue Spiel dort in die Liste der verfügbaren Spiele (Kommentar) ein. Mehr ist serverseitig nicht nötig.
 
 ## 6. Client-Seiten `public/games/<clientModule>-{admin,player,spectator}.html`
 

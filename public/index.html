@@ -7,6 +7,7 @@
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="/shared/shared.css">
     <script src="/shared/shared.js"></script>
+    <script src="/shared/coinflip.js"></script>
     <script src="/shared/diagram.js"></script>
     <script src="/shared/rap-battle.js"></script>
     <style>
@@ -102,6 +103,19 @@
         body.fullscreen-mode .card.layout-fullscreen { width: 100vw; height: var(--app-height, 100vh); max-width: 100vw; margin: 0; padding: 0; border-radius: 0; box-shadow: none; background: #0e1626; position: absolute; top: var(--app-top, 0px); left: 0; z-index: 10; }
         button { padding: 15px 25px; font-size: 18px; cursor: pointer; border-radius: 8px; border: none; }
 
+        /* Spieler ohne Team sehen nichts vom Spiel (auch kein Intro, keinen Coinflip, keine Textfelder) */
+        #screen-NOTEAM { display: none; }
+        body.no-team #screen-NOTEAM { display: block; }
+        body.no-team #scoreboard,
+        body.no-team #screen-WAITING,
+        body.no-team #game-timer,
+        body.no-team #game-scorebar,
+        body.no-team #dynamic-module-container,
+        body.no-team #game-notes,
+        body.no-team #game-buzzer-bar,
+        body.no-team #game-intro,
+        body.no-team .sp-coin-overlay { display: none !important; }
+
         #game-intro {
             position: fixed;
             inset: 0;
@@ -179,6 +193,11 @@
             <p>Warte auf den Start der nächsten Runde...</p>
         </div>
 
+        <div id="screen-NOTEAM" class="card">
+            <h3>Willkommen zur Spielshow!</h3>
+            <p>Du bist noch keinem Team zugewiesen. Sobald der Host dich einem Team zuweist, geht es für dich los.</p>
+        </div>
+
         <div id="game-timer" class="sp-timer"></div>
 
         <div id="game-scorebar" class="sp-scorebar" style="display: none;"></div>
@@ -193,6 +212,8 @@
 
     <script>
         const socket = io();
+
+        Spielshow.initCoinflip(socket);
         let loadedScreen = null;
         let latestPlayerState = null;
         let latestTeamNotes = [];
@@ -298,10 +319,28 @@
             timerElement: document.getElementById('game-timer')
         });
 
+        // Spieler ohne Team: alles ausblenden und zuruecksetzen, damit nach der Zuweisung sauber neu geladen wird
+        function enterNoTeamMode() {
+            document.body.classList.add('no-team');
+            document.body.classList.remove('fullscreen-mode', 'sp-buzzer-open', 'sp-notes-open');
+            document.getElementById('game-buzzer-bar').classList.remove('sp-visible');
+            const container = document.getElementById('dynamic-module-container');
+            container.replaceChildren();
+            container.style.display = 'none';
+            window.onModuleStateUpdate = null;
+            loadedScreen = null;
+        }
+
         socket.on('stateUpdate', (state) => {
             latestPlayerState = state;
-            Spielshow.ready.then(() => gameChrome.update(state));
             const me = state.players[socket.id];
+            const noTeam = !me || !me.team;
+            if (noTeam) {
+                enterNoTeamMode();
+            } else {
+                document.body.classList.remove('no-team');
+                Spielshow.ready.then(() => gameChrome.update(state));
+            }
             const badge = document.getElementById('my-badge');
             
             if (me) {
@@ -336,14 +375,16 @@
             }
 
             const topBar = document.getElementById('top-bar');
-            if (state.currentScreen === 'WAITING') {
+            if (state.currentScreen === 'WAITING' || noTeam) {
                 topBar.className = 'large';
             } else {
                 topBar.className = 'small';
             }
 
             const contentArea = document.getElementById('content-area');
-            contentArea.style.marginTop = state.currentScreen === 'WAITING' ? '250px' : '80px';
+            contentArea.style.marginTop = state.currentScreen === 'WAITING' || noTeam ? '250px' : '80px';
+
+            if (noTeam) return;
 
             // Standard-Screens umschalten
             document.getElementById('screen-WAITING').style.display = state.currentScreen === 'WAITING' ? 'block' : 'none';

@@ -104,7 +104,7 @@
         if (!content) return;
 
         if (!me || phase==='IDLE') {
-            content.innerHTML = '<div class="bingo-waiting"><h3>Warte auf das Spiel...</h3><p>Der Admin startet gleich eine Runde.</p></div>';
+            content.innerHTML = '<div class="bingo-waiting"><h3>Warte auf das Spiel...</h3><p>Der Host startet gleich eine Runde.</p></div>';
             _bingoLastRole = null; 
             return;
         }
@@ -117,7 +117,7 @@
             if (isReferat) {
                 if (_bingoLastRole !== 'referat') { 
                     _bingoLastRole='referat'; 
-                    content.innerHTML = '<div class="bingo-waiting"><h3>Du hältst das Referat!</h3><p>Der Admin wird dir gleich dein Thema verraten.</p><p style="color:#a4b0be;font-size:0.85rem;margin-top:10px;">Dein Team und das gegnerische Team bereiten sich vor...</p></div>'; 
+                    content.innerHTML = '<div class="bingo-waiting"><h3>Du hältst das Referat!</h3><p>Der Host wird dir gleich dein Thema verraten.</p><p style="color:#a4b0be;font-size:0.85rem;margin-top:10px;">Dein Team und das gegnerische Team bereiten sich vor...</p></div>'; 
                 }
             } else if (isPartner) {
                 _renderBingoInputGrid('partner', bingo.partnerWords, bingo.topic);
@@ -132,7 +132,7 @@
                 if (!bingo.topicRevealed) {
                     if (_bingoLastRole !== 'referat-waiting') { 
                         _bingoLastRole='referat-waiting'; 
-                        content.innerHTML = '<div class="bingo-waiting"><h3>Gleich geht es los!</h3><p>Warte auf das Startzeichen des Admins...</p></div>'; 
+                        content.innerHTML = '<div class="bingo-waiting"><h3>Gleich geht es los!</h3><p>Warte auf das Startzeichen des Hosts...</p></div>'; 
                     }
                 } else {
                     if (_bingoLastRole !== 'referat-revealed') {

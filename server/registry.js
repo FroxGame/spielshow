@@ -1,6 +1,7 @@
 'use strict';
 
 const { MAX_POINTS_PER_GAME } = require('./utils');
+const { createShowOrder } = require('./show-order');
 
 // Reihenfolge = Spielnummer im Intro. Neue Spiele hier eintragen.
 const GAME_FACTORIES = [
@@ -52,17 +53,20 @@ function createGames(ctx) {
         ...createGame(ctx)
     }));
     list.forEach(assertValidGame);
+    list.forEach(game => { ctx.gameState.maxScores[game.id] = game.maxScore; });
     list.forEach(game => Object.assign(ctx.gameState, game.createState()));
     ctx.addStateDecorator(() => list.filter(game => game.buzzer).forEach(game => updateBuzzerOpen(ctx.gameState[game.stateKey], game)));
 
     const byId = id => list.find(game => game.id === id);
+    const showOrder = createShowOrder(list);
 
     return {
         list,
         byId,
+        /** Intro-Animation: Nummer laut spielreihenfolge.txt (1-9), Spiele ausserhalb der Spielshow zeigen 0. */
         getIntro(id) {
             const game = byId(id);
-            return game ? { number: game.number, name: game.title } : null;
+            return game ? { number: showOrder.numberFor(game.id), name: game.title } : null;
         },
         /** Oeffentliche Beschreibung fuer die Clients (/games.json). */
         describe() {

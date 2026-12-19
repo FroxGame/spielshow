@@ -93,9 +93,9 @@
         if (game.phase === 'IDLE') return 'Warte auf die nächste Runde...';
         if (game.revealed) return 'Auflösung: Das waren die Wörter der Teams.';
         if (role === 'rapper') {
-            return game.rapperShown ? '' : 'Du rappst gleich! Die anderen tippen Wörter, die du sagen könntest. Dein Rap erscheint, sobald der Admin ihn freigibt.';
+            return game.rapperShown ? '' : 'Du rappst gleich! Die anderen tippen Wörter, die du sagen könntest. Dein Rap erscheint, sobald der Host ihn freigibt.';
         }
-        if (!me || !me.team) return 'Du bist in keinem Team. Warte, bis der Admin dich zuweist.';
+        if (!me || !me.team) return 'Du bist in keinem Team. Warte, bis der Host dich zuweist.';
         if (game.phase === 'WRITING') return 'Schreibt gemeinsam 12 Wörter auf, die der Rapper vermutlich sagt.';
         return 'Tippe auf ein Wort, sobald es im Rap gesagt wird.';
     }

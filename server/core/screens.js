@@ -4,7 +4,7 @@
  * Spielwechsel: Der Admin schaltet zwischen Warteraum und Spielen um.
  */
 function createScreens(ctx, games) {
-    const { io, gameState, isAdmin, emitState } = ctx;
+    const { io, gameState, isAdmin, emitState, audienceIds } = ctx;
 
     function enterScreen(screenName) {
         gameState.currentScreen = screenName;
@@ -25,7 +25,7 @@ function createScreens(ctx, games) {
             const intro = games.getIntro(screenName);
             if (!intro) return;
             const game = enterScreen(screenName);
-            io.emit('gameIntro', { screen: screenName, ...intro });
+            audienceIds().forEach(id => io.to(id).emit('gameIntro', { screen: screenName, ...intro }));
             if (game.onScreenEnter) game.onScreenEnter();
         });
     }

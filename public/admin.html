@@ -6,6 +6,7 @@
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="/shared/shared.css">
     <script src="/shared/shared.js"></script>
+    <script src="/shared/coinflip.js"></script>
     <script src="/shared/diagram.js"></script>
     <script src="/shared/rap-battle.js"></script>
     <style>
@@ -62,13 +63,17 @@
 
         <div id="admin-timer" class="card"></div>
 
+        <div id="admin-coinflip" class="card"></div>
+
         <!-- Modulbereich für komplexere Spiele (z.B. Listenwissen) -->
         <div id="admin-module-container"></div>
         <div id="admin-game-controls" class="card sp-admin-controls" style="display: none;"></div>
     </div>
 
     <script>
-        const socket = io();
+        const socket = io();
+        Spielshow.initCoinflip(socket);
+        Spielshow.createAdminCoinflipControls({ socket, container: document.getElementById('admin-coinflip') });
         const timerControls = Spielshow.createAdminTimerControls({ socket, container: document.getElementById('admin-timer') });
         const gameChrome = Spielshow.createAdminChrome({ socket, container: document.getElementById('admin-game-controls') });
         Spielshow.ready.then(games => {

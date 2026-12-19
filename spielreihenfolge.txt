@@ -1,0 +1,44 @@
+# Spielreihenfolge der aktuellen Spielshow
+#
+# Trage hier genau 9 Spiele ein, eines pro Zeile. Die erste Zeile erscheint in der Intro-Animation als "Spiel 1",
+# die neunte als "Spiel 9". Alle Spiele, die hier NICHT stehen, zeigen in der Animation "Spiel 0".
+#
+# Schreibweise: Spiel-ID oder Titel aus der Liste unten (Gross-/Kleinschreibung und Sonderzeichen egal,
+# "Du sagst" und DU_SAGST sind dasselbe). Zeilen mit # am Anfang und leere Zeilen zaehlen nicht,
+# alles hinter einem # in derselben Zeile wird ignoriert.
+# Die Datei wird bei jedem Spielstart neu gelesen: Aenderungen gelten sofort, ohne Neustart.
+# Probleme (unbekannter Name, doppelter Eintrag, mehr als 9) meldet der Server in der Konsole.
+
+DU_SAGST            # Spiel 1
+MERKEN              # Spiel 2
+DIE_MITTE           # Spiel 3
+TEEKESSELCHEN       # Spiel 4
+FLAGGEN             # Spiel 5
+RAP_BATTLE          # Spiel 6
+DIAGRAMME           # Spiel 7
+BEUGEN              # Spiel 8
+SONGTEXTE           # Spiel 9
+
+# Alle verfuegbaren Spiele (ID = Titel):
+#   LISTENWISSEN     = Listenwissen
+#   KARTE            = Wo ist das auf der Karte?
+#   KATEGORIEN       = Begriffe Kategorien zuordnen
+#   DIKTAT           = Diktat
+#   MALEN            = Blindes Malen
+#   PARTNERWISSEN    = Ich weiß, was mein Partner weiß
+#   BINGO            = Referat Bingo
+#   DISCORD_GAME     = Das kam bei Discord nicht an
+#   PROMI_RATEN      = Promis raten
+#   DRUDEL           = Drudel
+#   MERKEN           = Merken
+#   REALITAET        = Ist es real oder ist es nicht Wirklichkeit?
+#   FLAGGEN          = Flaggen bauen
+#   BUCHSTABENSALAT  = Buchstabensalat
+#   TEEKESSELCHEN    = Teekesselchen
+#   BEUGEN           = Beugen
+#   DIAGRAMME        = Diagramme
+#   RAP_BATTLE       = Rap Battle
+#   SONGTEXTE        = Songtexte vervollständigen
+#   DU_SAGST         = Du sagst
+#   DIE_MITTE        = Die Mitte
+#   HINWEIS_QUIZ     = Hinweis Quiz

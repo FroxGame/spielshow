@@ -40,6 +40,6 @@
             ? `Bild ${data.imageIndex + 1}${data.revealedName ? ' (aufgedeckt)' : ''}`
             : 'Noch kein Bild ausgewählt.';
         document.getElementById('igAdminWinner').textContent = data.winnerTeam
-            ? `${data.winnerTeam} gewinnt mit ${game.maxScore} Punkten.` : '';
+            ? `${data.winnerTeam} gewinnt mit ${data.scores[data.winnerTeam]} Punkten.` : '';
     };
 </script>

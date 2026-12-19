@@ -36,7 +36,7 @@
         const partnerName = partner ? partner.name : 'dein Teampartner';
         if (role.answerer === socket.id) return { role: 'answerer', text: 'Du antwortest: Was würdest du sagen?' };
         if (role.guesser === socket.id) return { role: 'guesser', text: `Du schätzt ein: Was antwortet ${partnerName}?` };
-        return { role: null, text: 'Du hast keine Rolle. Der Admin vergibt die Rollen.' };
+        return { role: null, text: 'Du hast keine Rolle. Der Host vergibt die Rollen.' };
     }
 
     function dsRenderResults(game) {

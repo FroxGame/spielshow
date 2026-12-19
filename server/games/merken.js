@@ -1,6 +1,6 @@
 'use strict';
 module.exports = function createMerkenGame(ctx) {
-    const { io, gameState, adminSockets, createScores, renameKey } = ctx;
+    const { io, gameState, adminSockets, createScores, renameKey, getMaxScore } = ctx;
 
     const MAX_MERKEN_SCORE = 7;
 
@@ -28,10 +28,21 @@ module.exports = function createMerkenGame(ctx) {
         Object.assign(gameState, createState());
     }
 
-    function onScoreChanged(team) {
+    const reachedMax = game => {
+        const max = getMaxScore('MERKEN');
+        return max !== null && Object.values(game.scores).some(points => points >= max);
+    };
+
+    function onScoreChanged() {
         const game = gameState.merkenGame;
-        if (game.scores[team] < MAX_MERKEN_SCORE) return;
-        game.phase = 'FINISHED';
+        if (reachedMax(game)) game.phase = 'FINISHED';
+    }
+
+    /** Neues Limit: Spiel ist beendet, sobald ein Team es erreicht. Wird das Limit erhoeht, geht es weiter. */
+    function onMaxScoreChanged() {
+        const game = gameState.merkenGame;
+        if (reachedMax(game)) game.phase = 'FINISHED';
+        else if (game.phase === 'FINISHED') game.phase = 'PLAYING';
     }
 
     function register(socket) {
@@ -89,6 +100,7 @@ module.exports = function createMerkenGame(ctx) {
         createState,
         reset,
         onScoreChanged,
+        onMaxScoreChanged,
         register,
         renameTeam
     };

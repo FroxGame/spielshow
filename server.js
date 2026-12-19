@@ -14,6 +14,7 @@ const { createTeams } = require('./server/core/teams');
 const { createScreens } = require('./server/core/screens');
 const { createGameControls } = require('./server/core/game-controls');
 const { createTimer } = require('./server/core/timer');
+const { createCoinflip } = require('./server/core/coinflip');
 const { guardSocket } = require('./server/core/safe-socket');
 
 const app = express();
@@ -31,6 +32,7 @@ const coreModules = [
     createScreens(ctx, games),
     createGameControls(ctx, games),
     createTimer(ctx),
+    createCoinflip(ctx),
     notes
 ];
 

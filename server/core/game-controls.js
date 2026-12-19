@@ -3,15 +3,17 @@
 /**
  * Standard-Steuerung, die fuer JEDES Spiel gleich ist:
  *   adminAddGamePoint  { team, amount }  Punkte +/- fuer das aktive Spiel
- *   adminResetGame                       Spiel komplett auf Startzustand
+ *   adminResetGame                       Spiel komplett auf Startzustand (auch Max-Punktzahl)
+ *   adminSetMaxScore   { value }         Max-Punktzahl des aktiven Spiels aendern (0 = unbegrenzt)
  *   pressBuzzer                          Spieler buzzert (nur Spiele mit buzzer: true)
  *   adminLockBuzzer / adminResetBuzzer   Buzzer sperren bzw. freigeben
  *
- * Ein Spielmodul liefert dafuer nur Metadaten (stateKey, maxScore, buzzer)
- * und optionale Hooks (reset, onScoreChanged, canBuzz, onBuzz, onBuzzerReset, emitUpdates).
+ * Ein Spielmodul liefert dafuer nur Metadaten (stateKey, maxScore als Startwert, buzzer)
+ * und optionale Hooks (reset, onScoreChanged, onMaxScoreChanged, canBuzz, onBuzz, onBuzzerReset, emitUpdates).
  */
 function createGameControls(ctx, games) {
-    const { gameState, utils, isAdmin, emitState } = ctx;
+    const { gameState, utils, isAdmin, emitState, getMaxScore } = ctx;
+    const MAX_SCORE_LIMIT = 999;
 
     const activeGame = () => games.byId(gameState.currentScreen);
 
@@ -25,7 +27,8 @@ function createGameControls(ctx, games) {
             const game = activeGame();
             if (!isAdmin(socket) || !game || !utils.isValidTeamName(team)) return;
             const scores = gameState[game.stateKey].scores;
-            if (!utils.addScore(scores, team, amount, game.maxScore === null ? Infinity : game.maxScore)) return;
+            const max = getMaxScore(game.id);
+            if (!utils.addScore(scores, team, amount, max === null ? Infinity : max)) return;
             if (game.onScoreChanged) game.onScoreChanged(team);
             publish(game);
         });
@@ -34,6 +37,21 @@ function createGameControls(ctx, games) {
             const game = activeGame();
             if (!isAdmin(socket) || !game) return;
             game.reset();
+            gameState.maxScores[game.id] = game.maxScore;
+            publish(game);
+        });
+
+        // Max-Punktzahl waehrend des Spiels aendern. 0 = unbegrenzt. Zu hohe Punktestaende werden auf das neue Limit gekappt.
+        socket.on('adminSetMaxScore', ({ value } = {}) => {
+            const game = activeGame();
+            if (!isAdmin(socket) || !game || value === '' || value === null || typeof value === 'boolean') return;
+            const number = Number(value);
+            if (!Number.isInteger(number) || number < 0 || number > MAX_SCORE_LIMIT) return;
+            const max = number === 0 ? null : number;
+            gameState.maxScores[game.id] = max;
+            const scores = gameState[game.stateKey].scores;
+            if (max !== null) Object.keys(scores).forEach(team => { scores[team] = Math.min(scores[team], max); });
+            if (game.onMaxScoreChanged) game.onMaxScoreChanged();
             publish(game);
         });
     }

@@ -4,14 +4,17 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MAX_SCORE = 5;
-const MAX_POINTS_PER_DRAWING = 100;
+const MAX_STROKE_POINTS = 400;     // Werte pro Nachricht (ein Strich wird in Paketen gesendet)
+const MAX_UNDO_STEPS = 100;
 const MIN_VALUES = 6;
 
 /**
  * Diagramme: Die Spieler sehen die erste Haelfte eines Diagramms und zeichnen die zweite Haelfte weiter.
- * Pro Team zeichnet ein Spieler: Jeder Klick setzt einen Punkt, zum Vorgaenger geht eine gerade Linie.
- * Nach dem Schliessen (Admin) sind keine Punkte mehr moeglich. Fehlt am Ende ein Stueck, gilt eine waagerechte
- * Linie vom letzten Punkt bis zum rechten Rand (Bewertung im Server, Darstellung im Client).
+ * Pro Team zeichnet ein Spieler: Maus oder Finger gedrueckt halten und ueber den Bereich ziehen. Pro Zeitpunkt
+ * der zweiten Haelfte gibt es einen Wert, das Ziehen setzt die Werte unter der Linie. Abschnitte lassen sich
+ * neu uebermalen, und ist die Linie am rechten Rand angekommen, kann man einzelne Punkte senkrecht nachziehen.
+ * Nach dem Schliessen (Admin) sind keine Aenderungen mehr moeglich. Fehlt am Ende ein Stueck, gilt eine waagerechte
+ * Linie vom letzten Wert bis zum rechten Rand (Bewertung im Server, Darstellung im Client).
  * Der Server bewertet die Abweichung vom Original (mittlere absolute Abweichung ueber die Zeichenhaelfte,
  * in Prozent der Achsenhoehe). Der Admin vergibt die Punkte selbst.
  *
@@ -20,7 +23,8 @@ const MIN_VALUES = 6;
  * xLabels und values sind gleich lang und gleichmaessig verteilt. shownCount (optional) = Anzahl der
  * vorgegebenen Punkte, Standard ist die Haelfte. Die Loesung (values) bleibt privat im Server.
  * Zeichnungen sind privat: Admin und Zuschauer sehen alles live, Spieler nur die des eigenen Teams,
- * bis der Admin aufdeckt. Wire-Format der Zeichnung: Punkte { u, v } je 0..1 (u = Position, v = Hoehe).
+ * bis der Admin aufdeckt. Wire-Format der Zeichnung: Array mit einem Wert je Zeitpunkt der zweiten Haelfte,
+ * jeweils v = 0..1 (Hoehe) oder null (noch nicht gezeichnet). Index 0 ist der erste Punkt nach dem Startpunkt.
  */
 module.exports = function createDiagrammeGame(ctx) {
     const { io, gameState, adminSockets, spectatorSockets, createScores, byTeam, renameKey, emitState, isAdmin, utils } = ctx;
@@ -28,6 +32,7 @@ module.exports = function createDiagrammeGame(ctx) {
     const diagramsPath = path.join(ROOT, 'diagramme.json');
     let currentDiagram = null;
     let drawings = {};
+    let undoStacks = {};            // je Team: Liste von Staenden { index: vorherigerWert }, ein Eintrag je Strich
 
     const state = () => gameState.diagrammeGame;
 
@@ -69,10 +74,22 @@ module.exports = function createDiagrammeGame(ctx) {
         return points[points.length - 1].v;
     }
 
+    const hiddenCountOf = diagram => diagram.values.length - shownCountOf(diagram);
+
+    const emptyDrawing = diagram => new Array(hiddenCountOf(diagram)).fill(null);
+
+    /** Gezeichnete Werte als Punkte { u, v } (nur gesetzte Werte), wie sie auch im Client als Linie erscheinen. */
+    function drawingToPoints(diagram, drawing) {
+        const shown = shownCountOf(diagram);
+        const last = diagram.values.length - 1;
+        return (drawing || []).map((v, index) => (isFiniteNumber(v) ? { u: (shown + index) / last, v } : null)).filter(Boolean);
+    }
+
     /** Mittlere absolute Abweichung ueber alle zu zeichnenden Punkte. null = nichts gezeichnet. */
     function evaluate(diagram, drawing) {
-        if (!drawing || !drawing.length) return null;
-        const points = [anchorOf(diagram), ...drawing];
+        const drawnPoints = drawingToPoints(diagram, drawing);
+        if (!drawnPoints.length) return null;
+        const points = [anchorOf(diagram), ...drawnPoints];
         const count = diagram.values.length;
         const range = diagram.yMax - diagram.yMin;
         let sum = 0;
@@ -132,7 +149,7 @@ module.exports = function createDiagrammeGame(ctx) {
     }
 
     function syncCounts() {
-        state().pointCounts = byTeam(team => (drawings[team] || []).length);
+        state().pointCounts = byTeam(team => (drawings[team] || []).filter(isFiniteNumber).length);
     }
 
     function publish() {
@@ -169,12 +186,14 @@ module.exports = function createDiagrammeGame(ctx) {
     function reset() {
         currentDiagram = null;
         drawings = {};
+        undoStacks = {};
         Object.assign(gameState, createState());
     }
 
     function startRound(diagram, painters) {
         currentDiagram = diagram;
-        drawings = byTeam(() => []);
+        drawings = byTeam(() => emptyDrawing(diagram));
+        undoStacks = byTeam(() => []);
         const shown = shownCountOf(diagram);
         const chosen = normalizePainters(painters || state().painters);
         Object.keys(chosen).forEach(team => { if (!chosen[team]) chosen[team] = firstPlayerOf(team); });
@@ -255,31 +274,42 @@ module.exports = function createDiagrammeGame(ctx) {
     function registerPlayerEvents(socket) {
         socket.on('getDiagrammeView', () => socket.emit('diagrammeView', viewFor(socket.id)));
 
-        socket.on('playerDiagrammeAddPoint', ({ u, v } = {}) => {
+        // Ein Strich (oder Teil davon): { start, points: [{ i, v }] }. start = true beginnt einen neuen Rueckgaengig-Schritt.
+        socket.on('playerDiagrammeStroke', ({ start, points } = {}) => {
             const team = drawingTeamOf(socket);
-            if (!team || !isFiniteNumber(u) || !isFiniteNumber(v)) return;
-            const points = drawings[team] || (drawings[team] = []);
-            if (points.length >= MAX_POINTS_PER_DRAWING) return;
-            const minU = points.length ? points[points.length - 1].u : anchorOf(currentDiagram).u;
-            points.push({ u: clamp(u, minU, 1), v: clamp(v, 0, 1) });
+            if (!team || !Array.isArray(points) || !points.length || points.length > MAX_STROKE_POINTS) return;
+            const drawing = drawings[team];
+            const stack = undoStacks[team] || (undoStacks[team] = []);
+            const valid = points.filter(point => point && Number.isInteger(point.i) && point.i >= 0 && point.i < drawing.length && isFiniteNumber(point.v));
+            if (!valid.length) return;
+            if (start === true || !stack.length) {
+                stack.push({});
+                if (stack.length > MAX_UNDO_STEPS) stack.shift();
+            }
+            const step = stack[stack.length - 1];
+            valid.forEach(({ i, v }) => {
+                if (!(i in step)) step[i] = drawing[i];
+                drawing[i] = clamp(v, 0, 1);
+            });
             publish();
         });
 
         socket.on('playerDiagrammeUndo', () => {
             const team = drawingTeamOf(socket);
-            if (!team || !drawings[team] || !drawings[team].length) return;
-            drawings[team].pop();
+            const step = team && undoStacks[team] ? undoStacks[team].pop() : null;
+            if (!step) return;
+            Object.entries(step).forEach(([index, previous]) => { drawings[team][Number(index)] = previous; });
             publish();
         });
 
         socket.on('playerDiagrammeClear', () => {
             const team = drawingTeamOf(socket);
             if (!team) return;
-            drawings[team] = [];
+            drawings[team] = emptyDrawing(currentDiagram);
+            undoStacks[team] = [];
             publish();
         });
     }
-
     function register(socket) {
         registerAdminEvents(socket);
         registerPlayerEvents(socket);
@@ -293,6 +323,7 @@ module.exports = function createDiagrammeGame(ctx) {
         renameKey(game.results, oldName, newName);
         if (game.closestTeam === oldName) game.closestTeam = newName;
         renameKey(drawings, oldName, newName);
+        renameKey(undoStacks, oldName, newName);
     }
 
     return {

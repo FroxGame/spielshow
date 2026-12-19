@@ -56,11 +56,15 @@ Ein KI-Agent baut ein neues Spiel am besten, wenn er von dir alle Spielregeln un
 ### Das bekommt jedes Spiel automatisch (musst du nicht angeben)
 
 - Start-Button im Admin mit Spielnummer und Name, plus die Intro-Animation
+- **Spielreihenfolge für die Intro-Animation:** In `spielreihenfolge.txt` stehen genau 9 Spiele (eine Zeile pro Spiel, ID oder Titel). Die Animation zeigt dafür Spiel 1 bis 9, alle anderen Spiele zeigen Spiel 0. Die Datei wird bei jedem Spielstart neu gelesen, ein Neustart ist nicht nötig. Die Nummer auf den Start-Buttons im Admin bleibt unverändert.
 - Punkteanzeige je Team für Spieler und Zuschauer
 - Punkte **+1 / -1** je Team im Admin (die Punktevergabe per Admin-Klick ist der Standard)
 - **Reset-Button "Spiel zurücksetzen"** im Admin. Er setzt das ganze Spiel inklusive Punkte auf den Startzustand
 - Buzzer, **falls das Spiel einen hat**: Button für Spieler (unten fixiert), Ton, Anzeige für Zuschauer, im Admin "Buzzer sperren" und "Buzzer freigeben"
 - Textfelder für die Teams. Die schaltest du im Admin-Dashboard für alle Spiele gemeinsam ein oder aus
+- **Max-Punktzahl ändern**: In der Spielsteuerung gibt es ein Feld mit Speichern-Button. Der neue Wert gilt sofort bei Admin, Spielern und Zuschauern. 0 bedeutet keine Begrenzung. Reset des Spiels stellt den Startwert wieder her.
+- **Spieler ohne Team** sehen nichts vom Spiel (kein Spiel, keine Punkte, kein Timer, keine Textfelder, kein Intro, kein Coinflip), nur den Hinweis, dass sie auf eine Teamzuweisung warten. Mit der Zuweisung sehen sie alles.
+- **Coinflip**: Im Admin-Dashboard immer verfügbar. Optional beide Seiten beschriften (leer = Kopf/Zahl), dann Münze werfen. Die Animation und das Ergebnis sehen Admin, Spieler und Zuschauer gleichzeitig.
 - **Timer** (optional, von Hand): Im Admin-Dashboard per Checkbox einblenden, Zeit einstellen (Standard 30 Sekunden), Start/Fortsetzen, Pause, Zurücksetzen. Spieler und Zuschauer sehen nur die Zeit. Nach Ablauf passiert nichts automatisch
 - Teamzuweisung, Teams umbenennen, Gesamtwertung
 
@@ -155,10 +159,6 @@ Nach der Umsetzung: `npm run check` ausführen (der Agent macht das auch) und da
 
 # 📝 Nächste TODOs:
 
-1. Coinflip einbauen
-2. Max Punktzahl veränderbar machen
-3. Diagramme Spiel verbessern (Mechanik verbessern)
-4. Dokument anlegen, in dem einfach immer die 9 Spiele für die nächste Spielshow drinstehen, damit die Animation darauf abgestimmt werden kann
 2. Frage zu Bild
 4. 10 gegen Willy
 5. Size it up

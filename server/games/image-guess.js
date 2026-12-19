@@ -11,9 +11,9 @@ const IMAGE_FILE_PATTERN = /\.(jpg|jpeg|png|webp|gif)$/i;
  * (Promis raten, Drudel). Ein Spiel liefert nur Ordner, Namen und Event-Namen.
  */
 function createImageGuessGame(ctx, config) {
-    const { io, gameState, adminSockets, createScores, renameKey, emitState, isAdmin, utils } = ctx;
+    const { io, gameState, adminSockets, createScores, renameKey, emitState, isAdmin, utils, getMaxScore } = ctx;
     const { id, title, stateKey, folder, gameLabel } = config;
-    const maxScore = utils.MAX_POINTS_PER_GAME;
+    const maxScore = utils.MAX_POINTS_PER_GAME;     // Startwert, der Admin kann das Limit aendern (getMaxScore)
     const manifestPath = path.join(ROOT, 'public', 'games', folder, `${folder}.json`);
     let currentName = '';
 
@@ -113,12 +113,18 @@ function createImageGuessGame(ctx, config) {
     /** Wer das Punktelimit erreicht, gewinnt und sperrt den Buzzer. */
     function onScoreChanged(team) {
         const game = state();
-        if (game.scores[team] >= maxScore) {
+        const max = getMaxScore(id);
+        if (max !== null && game.scores[team] >= max) {
             game.winnerTeam = team;
             game.buzzerLocked = true;
         } else if (game.winnerTeam === team) {
             game.winnerTeam = null;
         }
+    }
+
+    /** Neues Limit: Gewinner neu bestimmen (erhoehtes Limit nimmt den Sieg zurueck, gesenktes kann ihn ausloesen). */
+    function onMaxScoreChanged() {
+        Object.keys(state().scores).forEach(onScoreChanged);
     }
 
     return {
@@ -132,6 +138,7 @@ function createImageGuessGame(ctx, config) {
         canBuzz: () => Boolean(state().currentImage) && !state().winnerTeam,
         onBuzzerReset: () => { state().winnerTeam = null; },
         onScoreChanged,
+        onMaxScoreChanged,
         createState,
         reset,
         register,

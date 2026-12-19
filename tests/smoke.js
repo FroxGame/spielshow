@@ -1,6 +1,8 @@
 'use strict';
 // Rauchtest: startet den echten Server (eigener Port) und prueft zentrale Ablaeufe ueber Socket.IO.
 // Aufruf: npm test
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { io } = require('socket.io-client');
@@ -11,9 +13,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${ok ? '' : ' ' + extra}`); };
 
+// Eigene Spielreihenfolge fuer den Test (die echte spielreihenfolge.txt bleibt unberuehrt)
+const ORDER_FILE = path.join(os.tmpdir(), `spielshow-reihenfolge-test-${process.pid}.txt`);
+const writeOrder = lines => fs.writeFileSync(ORDER_FILE, lines.join('\n'), 'utf8');
+writeOrder(['# Testreihenfolge', 'DU_SAGST', 'unbekanntes spiel   # wird ignoriert', 'Listenwissen        # per Titel', 'du sagst            # doppelt', 'KARTE # Kommentar']);
+
 const server = spawn('node', ['server.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, PORT: String(PORT), ADMIN_PASSWORD: 'a', SPECTATOR_PASSWORD: 's' }
+    env: { ...process.env, PORT: String(PORT), ADMIN_PASSWORD: 'a', SPECTATOR_PASSWORD: 's', SHOW_ORDER_FILE: ORDER_FILE }
 });
 let serverLog = '';
 server.stdout.on('data', d => { serverLog += d; });
@@ -156,7 +163,17 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
         await sleep(100);
         check(`Reset nullt Punkte: ${game.id}`, sumScores(admin.state[game.stateKey].scores) === 0);
     }
-    check('Intro-Nummer passt zur Spielnummer', games.every(g => admin.intros.some(i => i.screen === g.id && i.number === g.number)) && games.map(g => g.number).join(',') === Array.from({ length: games.length }, (_, i) => i + 1).join(','));
+    // Intro-Nummer kommt aus der Spielreihenfolge-Datei: 1-9 fuer eingetragene Spiele, 0 fuer alle anderen
+    const introNumber = id => (admin.intros.filter(i => i.screen === id).pop() || {}).number;
+    check('Intro-Nummer: Spiele aus der Reihenfolge-Datei (ID, Titel, Kommentare, Duplikate, Unbekanntes)', introNumber('DU_SAGST') === 1 && introNumber('LISTENWISSEN') === 2 && introNumber('KARTE') === 3);
+    check('Intro-Nummer: alle anderen Spiele zeigen 0', games.filter(g => !['DU_SAGST', 'LISTENWISSEN', 'KARTE'].includes(g.id)).every(g => introNumber(g.id) === 0));
+    check('games.json: Spielnummern bleiben die feste Reihenfolge', games.map(g => g.number).join(',') === Array.from({ length: games.length }, (_, i) => i + 1).join(','));
+    writeOrder(games.slice(0, 10).map(g => g.id).reverse());
+    admin.emit('adminStartGame', games[0].id);
+    admin.emit('adminStartGame', games[9].id);
+    await sleep(200);
+    check('Intro-Nummer: Datei wird bei jedem Start neu gelesen, nur 9 Spiele zaehlen', introNumber(games[9].id) === 1 && introNumber(games[0].id) === 0);
+    writeOrder([]);
 
     admin.emit('adminAddTeamPoint', { team: 'Team 1', amount: 1 });
     await sleep(80);
@@ -362,6 +379,23 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     admin.emit('adminRevealDuSagstGuesses');
     await sleep(150);
     check('Du sagst: Einschätzungen aufgedeckt', ds().guessesRevealed === true);
+    // Zweiter Spieler im Team: Die andere Rolle wird automatisch dem Partner gegeben
+    const dsPartner = await connect();
+    dsPartner.emit('registerAsPlayer');
+    await sleep(250);
+    admin.emit('adminUpdatePlayerTeam', { socketId: dsPartner.id, team: 'Team 1' });
+    await sleep(200);
+    admin.emit('adminSetDuSagstRole', { team: 'Team 1', role: 'answerer', playerId: player.id });
+    await sleep(200);
+    check('Du sagst: Partner bekommt automatisch die andere Rolle', ds().roles['Team 1'].answerer === player.id && ds().roles['Team 1'].guesser === dsPartner.id);
+    admin.emit('adminSetDuSagstRole', { team: 'Team 1', role: 'guesser', playerId: player.id });
+    await sleep(200);
+    check('Du sagst: Rollen tauschen sich automatisch', ds().roles['Team 1'].guesser === player.id && ds().roles['Team 1'].answerer === dsPartner.id);
+    admin.emit('adminSetDuSagstRole', { team: 'Team 1', role: 'guesser', playerId: '' });
+    await sleep(200);
+    check('Du sagst: Rolle leeren ändert die andere nicht', ds().roles['Team 1'].guesser === null && ds().roles['Team 1'].answerer === dsPartner.id);
+    dsPartner.close();
+    await sleep(200);
     admin.off('duSagstOverview');
     admin.emit('adminResetGame');
     await sleep(100);
@@ -466,28 +500,47 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     const dg = () => admin.state.diagrammeGame;
     check('Diagramme: nur erste Hälfte im State, Lösung verborgen', dg().visibleValues.length === dg().shownCount && dg().solution === null && !('values' in dg()));
     check('Diagramme: Spieler ist automatisch Zeichner', dg().painters['Team 1'] === player.id);
-    player.emit('playerDiagrammeAddPoint', { u: 0.1, v: 0.5 });
+    const dgHidden = diagrams[0].values.length - dg().shownCount;
+    player.emit('playerDiagrammeStroke', { start: true, points: [{ i: 0, v: 0.5 }, { i: 1, v: 0.6 }, { i: 99999, v: 0.1 }, { i: 2, v: 'x' }, { i: 3, v: 7 }] });
     const playerView = await once(player, 'diagrammeView');
-    check('Diagramme: Punkt wird auf rechte Hälfte begrenzt', playerView.drawings['Team 1'].length === 1 && playerView.drawings['Team 1'][0].u >= dg().shownCount / diagrams[0].values.length - 0.05 && playerView.solution === null);
+    check('Diagramme: Strich setzt Werte, ungültige werden ignoriert', playerView.drawings['Team 1'].length === dgHidden
+        && playerView.drawings['Team 1'][0] === 0.5 && playerView.drawings['Team 1'][1] === 0.6
+        && playerView.drawings['Team 1'][2] === null && playerView.drawings['Team 1'][3] === 1 && playerView.solution === null);
     admin.emit('getDiagrammeView');
     const adminView = await once(admin, 'diagrammeView');
-    check('Diagramme: Admin sieht Zeichnung und Lösung', adminView.drawings['Team 1'].length === 1 && adminView.solution.length === diagrams[0].values.length);
-    admin.emit('playerDiagrammeAddPoint', { u: 0.9, v: 0.5 }); // Admin ist kein Zeichner: Zähler unten muss 2 bleiben
-    player.emit('playerDiagrammeAddPoint', { u: 1, v: 0.5 });
+    check('Diagramme: Admin sieht Zeichnung und Lösung', adminView.drawings['Team 1'][0] === 0.5 && adminView.solution.length === diagrams[0].values.length);
+    admin.emit('playerDiagrammeStroke', { start: true, points: [{ i: 5, v: 0.5 }] }); // Admin ist kein Zeichner
     await sleep(150);
-    check('Diagramme: Punktezähler', dg().pointCounts['Team 1'] === 2 && dg().pointCounts['Team 2'] === 0);
+    check('Diagramme: Zähler zählt gezeichnete Werte', dg().pointCounts['Team 1'] === 3 && dg().pointCounts['Team 2'] === 0);
+    // Zweiter Strich: Rest der Linie bis zum rechten Rand, dann Punkt nachziehen (eigener Rückgängig-Schritt)
+    player.emit('playerDiagrammeStroke', { start: true, points: Array.from({ length: dgHidden - 2 }, (_, k) => ({ i: k + 2, v: 0.4 })) });
+    await sleep(150);
+    check('Diagramme: Linie bis zum rechten Rand', dg().pointCounts['Team 1'] === dgHidden);
+    player.emit('playerDiagrammeStroke', { start: true, points: [{ i: 4, v: 0.9 }] });
+    await sleep(150);
+    admin.emit('getDiagrammeView');
+    const movedView = await once(admin, 'diagrammeView');
+    check('Diagramme: einzelner Punkt verschoben', movedView.drawings['Team 1'][4] === 0.9 && movedView.drawings['Team 1'][5] === 0.4);
+    player.emit('playerDiagrammeUndo');
+    await sleep(150);
+    admin.emit('getDiagrammeView');
+    const undoneView = await once(admin, 'diagrammeView');
+    check('Diagramme: Rückgängig nimmt nur den letzten Strich zurück', undoneView.drawings['Team 1'][4] === 0.4 && undoneView.drawings['Team 1'][3] === 0.4);
     admin.emit('adminCloseDiagrammeDrawing');
     await sleep(150);
-    player.emit('playerDiagrammeAddPoint', { u: 1, v: 0.2 });
+    player.emit('playerDiagrammeStroke', { start: true, points: [{ i: 0, v: 0.1 }] });
     await sleep(150);
-    check('Diagramme: Admin schließt das Zeichnen', dg().drawingClosed === true && dg().drawingsRevealed === false && dg().pointCounts['Team 1'] === 2);
+    admin.emit('getDiagrammeView');
+    const closedView = await once(admin, 'diagrammeView');
+    check('Diagramme: Admin schließt das Zeichnen', dg().drawingClosed === true && dg().drawingsRevealed === false && closedView.drawings['Team 1'][0] === 0.5);
     admin.emit('adminRevealDiagrammeSolution');
     await sleep(150);
     check('Diagramme: Auswertung mit Abweichung', dg().solution !== null && typeof dg().results['Team 1'].deviationPct === 'number' && dg().results['Team 2'] === null && dg().closestTeam === 'Team 1');
-    player.emit('playerDiagrammeAddPoint', { u: 1, v: 0.5 });
+    player.emit('playerDiagrammeStroke', { start: true, points: [{ i: 1, v: 0.9 }] });
     await sleep(150);
-    check('Diagramme: nach Aufdecken kein Zeichnen mehr', dg().pointCounts['Team 1'] === 2);
-    admin.emit('adminResetGame');
+    admin.emit('getDiagrammeView');
+    const finalView = await once(admin, 'diagrammeView');
+    check('Diagramme: nach Aufdecken kein Zeichnen mehr', finalView.drawings['Team 1'][1] === 0.6);    admin.emit('adminResetGame');
     await sleep(100);
     check('Diagramme: Reset', dg().phase === 'IDLE' && dg().solution === null && dg().pointCounts['Team 1'] === 0);
 
@@ -660,6 +713,85 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     mate.close();
     await sleep(150);
 
+    // Coinflip: nur Admin wirft, Ergebnis kommt bei Admin, Zuschauer und Spieler gleich an
+    const flips = { admin: [], player: [], spectator: [] };
+    admin.on('coinflip', flip => flips.admin.push(flip));
+    player.on('coinflip', flip => flips.player.push(flip));
+    spectator.on('coinflip', flip => flips.spectator.push(flip));
+    // Spieler ohne Team bekommt weder Coinflip noch Spiel-Intro
+    const noTeamPlayer = await connect();
+    const noTeamFlips = [];
+    noTeamPlayer.on('coinflip', flip => noTeamFlips.push(flip));
+    noTeamPlayer.emit('registerAsPlayer');
+    await sleep(300);
+    check('Teamloser Spieler ist in keinem Team', admin.state.players[noTeamPlayer.id].team === null);
+    player.emit('adminCoinflip', {});
+    await sleep(200);
+    check('Coinflip: Spieler kann nicht werfen', flips.admin.length === 0);
+    admin.emit('adminCoinflip', { heads: '  Pizza   Pasta ', tails: 'x'.repeat(50) });
+    await sleep(300);
+    const coinflip = flips.admin[0];
+    check('Coinflip: Ergebnis bei allen gleich', Boolean(coinflip) && ['HEADS', 'TAILS'].includes(coinflip.result)
+        && flips.player.length === 1 && flips.spectator.length === 1
+        && flips.player[0].result === coinflip.result && flips.spectator[0].result === coinflip.result);
+    check('Coinflip: Beschriftung bereinigt und gekürzt', coinflip.heads === 'Pizza Pasta' && coinflip.tails.length <= 20);
+    check('Coinflip: Spieler ohne Team bekommt nichts', noTeamFlips.length === 0);
+    const introsBefore = { team: player.intros.length, noTeam: noTeamPlayer.intros.length };
+    admin.emit('adminStartGame', 'LISTENWISSEN');
+    await sleep(300);
+    check('Spiel-Intro: nur Spieler mit Team', player.intros.length === introsBefore.team + 1 && noTeamPlayer.intros.length === introsBefore.noTeam);
+    admin.emit('adminUpdatePlayerTeam', { socketId: noTeamPlayer.id, team: 'Team 2' });
+    await sleep(200);
+    admin.emit('adminStartGame', 'LISTENWISSEN');
+    await sleep(300);
+    check('Spiel-Intro: nach Teamzuweisung bekommt der Spieler es', noTeamPlayer.intros.length === introsBefore.noTeam + 1);
+    noTeamPlayer.close();
+    await sleep(200);
+    admin.emit('adminCoinflip', {});
+    await sleep(200);
+    check('Coinflip: zu schneller zweiter Wurf wird ignoriert', flips.admin.length === 1);
+    admin.off('coinflip');
+    player.off('coinflip');
+    spectator.off('coinflip');
+
+    // Max-Punktzahl ändern: nur Admin, 0 = unbegrenzt, Kappung, Gewinnregel Bilder raten, Reset stellt Standard wieder her
+    admin.emit('adminStartGame', 'LISTENWISSEN');
+    await sleep(150);
+    const maxOf = id => admin.state.maxScores[id];
+    check('Max-Punktzahl: Startwert aus dem Spiel', maxOf('LISTENWISSEN') === 5);
+    player.emit('adminSetMaxScore', { value: 2 });
+    await sleep(150);
+    check('Max-Punktzahl: Spieler kann sie nicht ändern', maxOf('LISTENWISSEN') === 5);
+    for (const bad of [-1, 1.5, 'abc', '', null, 1000, true]) admin.emit('adminSetMaxScore', { value: bad });
+    await sleep(200);
+    check('Max-Punktzahl: ungültige Werte werden ignoriert', maxOf('LISTENWISSEN') === 5);
+    admin.emit('adminSetMaxScore', { value: '2' });
+    for (let i = 0; i < 4; i++) admin.emit('adminAddGamePoint', { team: 'Team 2', amount: 1 });
+    await sleep(250);
+    check('Max-Punktzahl: neues Limit gilt für alle und für die Punkte', maxOf('LISTENWISSEN') === 2
+        && spectator.state.maxScores.LISTENWISSEN === 2 && admin.state.listenwissenGame.scores['Team 2'] === 2);
+    admin.emit('adminSetMaxScore', { value: 0 });
+    for (let i = 0; i < 4; i++) admin.emit('adminAddGamePoint', { team: 'Team 2', amount: 1 });
+    await sleep(250);
+    check('Max-Punktzahl: 0 heißt unbegrenzt', maxOf('LISTENWISSEN') === null && admin.state.listenwissenGame.scores['Team 2'] === 6);
+    admin.emit('adminSetMaxScore', { value: 3 });
+    await sleep(150);
+    check('Max-Punktzahl: Punkte über dem neuen Limit werden gekappt', admin.state.listenwissenGame.scores['Team 2'] === 3);
+    admin.emit('adminResetGame');
+    await sleep(150);
+    check('Max-Punktzahl: Reset stellt den Startwert wieder her', maxOf('LISTENWISSEN') === 5);
+    admin.emit('adminStartGame', 'PROMI_RATEN');
+    await sleep(150);
+    admin.emit('adminSetMaxScore', { value: 2 });
+    admin.emit('adminAddGamePoint', { team: 'Team 1', amount: 2 });
+    await sleep(250);
+    check('Max-Punktzahl: Bilder raten gewinnt beim neuen Limit', admin.state.promiGame.winnerTeam === 'Team 1');
+    admin.emit('adminSetMaxScore', { value: 4 });
+    await sleep(200);
+    check('Max-Punktzahl: höheres Limit nimmt den Sieg zurück', admin.state.promiGame.winnerTeam === null);
+    admin.emit('adminResetGame');
+    await sleep(150);
+
     // Team umbenennen
     for (const game of games) {
         admin.emit('adminStartGame', game.id);
@@ -703,6 +835,7 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
 
     [admin, player, spectator].forEach(s => s.close());
     server.kill();
+    fs.rmSync(ORDER_FILE, { force: true });
     const failed = results.filter(r => !r.ok);
     console.log(`\n${results.length - failed.length}/${results.length} Checks ok`);
     process.exit(failed.length ? 1 : 0);

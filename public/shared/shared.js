@@ -20,6 +20,12 @@
         return maxScore === null || maxScore === undefined ? String(value) : `${value} / ${maxScore}`;
     }
 
+    /** Aktuelle Max-Punktzahl eines Spiels: der Admin kann sie aendern (state.maxScores), sonst gilt der Startwert. null = unbegrenzt. */
+    function getMaxScore(state, game) {
+        const current = state && state.maxScores ? state.maxScores[game.id] : undefined;
+        return current === undefined ? game.maxScore : current;
+    }
+
     function createElement(tag, className, text) {
         const element = document.createElement(tag);
         if (className) element.className = className;
@@ -38,7 +44,7 @@
         container.replaceChildren();
         if (!gameState) return;
         Object.entries(gameState.scores || {}).forEach(([team, points]) => {
-            const chip = createElement('span', 'sp-score-chip', `${team}: ${formatScore(points, game.maxScore)}`);
+            const chip = createElement('span', 'sp-score-chip', `${team}: ${formatScore(points, getMaxScore(state, game))}`);
             const teamColor = state.teams && state.teams[team] ? state.teams[team].color : null;
             if (teamColor) chip.style.borderColor = teamColor;
             if (team === highlightTeam) {
@@ -320,6 +326,7 @@
         let scoreLabels = {};
         let buzzerStatus = null;
         let buzzerSection = null;
+        let maxScoreInput = null;
 
         function build(game, teamNames) {
             container.replaceChildren();
@@ -327,6 +334,23 @@
             const scoreSection = createElement('div', 'sp-admin-section');
             container.appendChild(scoreSection);
             scoreLabels = buildScoreRows(scoreSection, teamNames, socket);
+
+            const maxScoreSection = createElement('div', 'sp-admin-section');
+            maxScoreInput = createElement('input');
+            maxScoreInput.type = 'number';
+            maxScoreInput.min = '0';
+            maxScoreInput.max = '999';
+            maxScoreInput.step = '1';
+            maxScoreInput.style.width = '80px';
+            const saveMaxScore = () => {
+                socket.emit('adminSetMaxScore', { value: maxScoreInput.value });
+                maxScoreInput.blur();
+            };
+            maxScoreInput.addEventListener('keydown', event => { if (event.key === 'Enter') saveMaxScore(); });
+            const maxScoreLabel = createElement('label');
+            maxScoreLabel.append('Max. Punktzahl (0 = keine): ', maxScoreInput);
+            maxScoreSection.append(maxScoreLabel, createAdminButton('Speichern', saveMaxScore));
+            container.appendChild(maxScoreSection);
 
             buzzerSection = createElement('div', 'sp-admin-section');
             buzzerStatus = createElement('div', 'sp-admin-buzzer-status');
@@ -356,8 +380,11 @@
                 if (builtFor !== signature) { build(game, teamNames); builtFor = signature; }
 
                 teamNames.forEach(team => {
-                    if (scoreLabels[team]) scoreLabels[team].textContent = `${team}: ${formatScore(gameState.scores[team], game.maxScore)}`;
+                    if (scoreLabels[team]) scoreLabels[team].textContent = `${team}: ${formatScore(gameState.scores[team], getMaxScore(state, game))}`;
                 });
+                const currentMax = getMaxScore(state, game);
+                // Eingabe nur ueberschreiben, wenn der Admin gerade nicht tippt
+                if (document.activeElement !== maxScoreInput) maxScoreInput.value = currentMax === null ? '0' : String(currentMax);
                 buzzerSection.style.display = game.buzzer ? 'block' : 'none';
                 if (game.buzzer) {
                     buzzerStatus.textContent = describeBuzzer(gameState);
@@ -373,6 +400,7 @@
         getGames: () => games,
         getModuleFile,
         formatScore,
+        getMaxScore,
         playBuzzerSound,
         createBuzzerWatcher,
         createPlayerChrome,

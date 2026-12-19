@@ -182,6 +182,9 @@ module.exports = function createDuSagstGame(ctx) {
             const id = playerId || null;
             if (id !== null && (typeof id !== 'string' || !gameState.players[id] || gameState.players[id].team !== team)) return;
             setRole(team, role, id);
+            // Hat das Team genau einen weiteren Spieler, bekommt er automatisch die andere Rolle
+            const others = id ? teamPlayerIds(team).filter(otherId => otherId !== id) : [];
+            if (others.length === 1) setRole(team, role === 'answerer' ? 'guesser' : 'answerer', others[0]);
             emitState();
             emitUpdates();
         });
