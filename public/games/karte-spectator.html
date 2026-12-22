@@ -183,6 +183,8 @@
 
     window.onSpectatorStateUpdate = function(state) {
         const kg = state.karteGame || {};
+        const game = Spielshow.getGame(state.currentScreen);
+        const maxScore = game ? Spielshow.getMaxScore(state, game) : null;
         const teams = state.teams || {};
         const phase = kg.phase || 'IDLE';
 
@@ -225,7 +227,7 @@
             }
         }
 
-        // Scores (x / 7)
+        // Scores
         const scoresEl = document.getElementById('karteSpecScores');
         if (scoresEl) {
             scoresEl.innerHTML = '';
@@ -235,7 +237,7 @@
                 const box = document.createElement('div');
                 box.className = 'karte-spec-score-box';
                 box.style.borderLeft = '5px solid ' + color;
-                box.innerHTML = `<span style="color:${color};">${t}:</span> <span>${scores[t] || 0} / 7</span>`;
+                box.innerHTML = `<span style="color:${color};">${t}:</span> <span>${Spielshow.formatScore(scores[t], maxScore)}</span>`;
                 scoresEl.appendChild(box);
             });
         }

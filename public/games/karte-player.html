@@ -484,6 +484,8 @@
     window.onModuleStateUpdate = function(state) {
 
         const kg = state.karteGame || {};
+        const game = Spielshow.getGame(state.currentScreen);
+        const maxScore = game ? Spielshow.getMaxScore(state, game) : null;
 
         const me = state.players ? state.players[socket.id] : null;
 
@@ -584,7 +586,7 @@
 
                 pill.style.borderLeft = '4px solid ' + color;
 
-                pill.innerHTML = `<span style="color:${color};">${t}:</span> <span>${scores[t] || 0} / 7</span>`;
+                pill.innerHTML = `<span style="color:${color};">${t}:</span> <span>${Spielshow.formatScore(scores[t], maxScore)}</span>`;
 
                 scoresHud.appendChild(pill);
 

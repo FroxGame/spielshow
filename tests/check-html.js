@@ -30,6 +30,11 @@ files.forEach(file => {
     if (name.startsWith('games')) {
         const definedIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
         const code = scripts.join('\n');
+        if (['games/karte-player.html', 'games/karte-spectator.html'].includes(name)
+            && (/\/\s*7/.test(code) || !code.includes('Spielshow.getMaxScore'))) {
+            problems++;
+            console.log(`MAX-PUNKTZAHL ${name}: Anzeige muss das dynamische Limit verwenden`);
+        }
         const usedIds = new Set([...code.matchAll(/getElementById\('([^']+)'\)/g)].map(m => m[1]));
         const createdIds = new Set([...code.matchAll(/\.id\s*=\s*['"`]([^'"`]+)['"`]/g)].map(m => m[1]));
         usedIds.forEach(id => {
