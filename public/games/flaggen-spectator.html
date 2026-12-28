@@ -353,15 +353,17 @@
 
         } else {
             // BUILDING MODE:
-            // 1. Show curtains over boards (so spectators & opponents can't see prematurely)
-            if (curtain1) curtain1.style.display = 'flex';
-            if (curtain2) curtain2.style.display = 'flex';
+            // Spectators see both teams' current build, while the original stays hidden.
+            if (curtain1) curtain1.style.display = 'none';
+            if (curtain2) curtain2.style.display = 'none';
 
             // 2. Center shows available elements pool
             if (centerTitle) centerTitle.textContent = 'Elemente-Pool';
             if (centerPool) centerPool.style.display = 'flex';
             if (centerTarget) centerTarget.style.display = 'none';
 
+            renderSpecPieces(c1, (boards[t1] || {}).placements || [], elements);
+            renderSpecPieces(c2, (boards[t2] || {}).placements || [], elements);
             renderCenterPool(elements);
         }
     };

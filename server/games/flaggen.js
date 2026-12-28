@@ -10,9 +10,8 @@ const MAX_Z_INDEX = 1000;
  * Flaggen bauen: Jedes Team baut aus einem Pool von Bauteilen die Flagge eines Landes.
  * Inhalte: flaggen.json, erzeugt mit tools/flaggen-builder.js (Format: { rounds: [{ id, country, difficulty,
  * targetFlag (SVG), elements: [{ id, name, type, defaultWidth, defaultHeight, svg }] }] }).
- * Geheim bleiben die Original-Flagge (kommt erst beim Aufdecken in den State) und die Bauflaechen.
- * Die Bauflaechen gehen ueber den privaten Kanal "flaggenView": Admin sieht alle live, Spieler nur das
- * eigene Team, Zuschauer und alle anderen erst nach dem Aufdecken.
+ * Die Original-Flagge kommt erst beim Aufdecken in den State. Bauflaechen gehen ueber "flaggenView":
+ * Zuschauer sehen alle live, Spieler nur das eigene Team; Admins sehen keine Bauflaechen.
  */
 module.exports = function createFlaggenGame(ctx) {
     const { io, gameState, adminSockets, spectatorSockets, createScores, byTeam, renameKey, emitState, isAdmin, utils } = ctx;
@@ -58,13 +57,14 @@ module.exports = function createFlaggenGame(ctx) {
     /** Was ein bestimmter Socket sehen darf. */
     function viewFor(socketId) {
         const player = gameState.players[socketId];
-        if (adminSockets.has(socketId) || state().revealed) return { boards };
+        if (adminSockets.has(socketId)) return { boards: {} };
+        if (spectatorSockets.has(socketId) || state().revealed) return { boards };
         if (player && player.team && boards[player.team]) return { boards: { [player.team]: boards[player.team] } };
         return { boards: {} };
     }
 
     function emitViews() {
-        const recipients = new Set([...adminSockets, ...spectatorSockets, ...Object.keys(gameState.players)]);
+        const recipients = new Set([...spectatorSockets, ...Object.keys(gameState.players)]);
         recipients.forEach(socketId => io.to(socketId).emit('flaggenView', viewFor(socketId)));
     }
 

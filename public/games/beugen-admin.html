@@ -3,7 +3,8 @@
     <label>Verb und Form:</label>
     <select id="beugenRoundSelect" style="width:100%; padding:8px; margin:5px 0 10px;"></select>
     <div style="margin: 10px 0;">
-        <button onclick="beugenStart()">Nächste Runde starten (Verb zeigen)</button>
+        <button onclick="beugenShowVerb()">Verb zeigen</button>
+        <button id="beugenNextVerbButton" onclick="beugenNextVerb()">Nächstes Verb</button>
         <button onclick="beugenShowForm()">Form zeigen</button>
         <button onclick="beugenReveal()">Lösung aufdecken</button>
     </div>
@@ -25,15 +26,31 @@
             option.textContent = `${round.verb}: ${round.form}`;
             return option;
         }));
+        updateBeugenNextButton();
     });
     socket.emit('getBeugenRounds');
 
-    window.beugenStart = function() {
+    function updateBeugenNextButton() {
+        const select = document.getElementById('beugenRoundSelect');
+        const button = document.getElementById('beugenNextVerbButton');
+        if (select && button) {
+            button.disabled = select.selectedIndex < 0 || select.selectedIndex >= select.options.length - 1;
+        }
+    }
+
+    const beugenRoundSelect = document.getElementById('beugenRoundSelect');
+    if (beugenRoundSelect) beugenRoundSelect.addEventListener('change', updateBeugenNextButton);
+
+    window.beugenShowVerb = function() {
         const select = document.getElementById('beugenRoundSelect');
         if (!select || !select.value) return alert('Bitte ein Verb wählen!');
         socket.emit('adminStartBeugenRound', { roundId: select.value });
-        // Auswahl springt auf das nächste Verb, damit "Nächste Runde" direkt weiterschaltet
-        if (select.selectedIndex < select.options.length - 1) select.selectedIndex += 1;
+    };
+    window.beugenNextVerb = function() {
+        const select = document.getElementById('beugenRoundSelect');
+        if (!select || select.selectedIndex < 0 || select.selectedIndex >= select.options.length - 1) return;
+        select.selectedIndex += 1;
+        updateBeugenNextButton();
     };
     window.beugenShowForm = () => socket.emit('adminShowBeugenForm');
     window.beugenReveal = () => socket.emit('adminRevealBeugen');

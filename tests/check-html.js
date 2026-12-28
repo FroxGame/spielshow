@@ -30,6 +30,12 @@ files.forEach(file => {
     if (name.startsWith('games')) {
         const definedIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
         const code = scripts.join('\n');
+        if (name === 'games/beugen-admin.html'
+            && (!/onclick="beugenShowVerb\(\)"[^>]*>Verb zeigen<\/button>/.test(html)
+                || !/onclick="beugenNextVerb\(\)"[^>]*>Nächstes Verb<\/button>/.test(html))) {
+            problems++;
+            console.log(`BEUGEN ${name}: Verb zeigen und Nächstes Verb müssen getrennte Buttons sein`);
+        }
         if (['games/karte-player.html', 'games/karte-spectator.html'].includes(name)
             && (/\/\s*7/.test(code) || !code.includes('Spielshow.getMaxScore'))) {
             problems++;

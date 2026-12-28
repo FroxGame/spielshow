@@ -613,22 +613,30 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     check('Flaggen: Original bleibt bis zum Aufdecken im Server', fg().targetFlag === null && fg().elements.length > 0);
     const kubaElement = fg().elements[0].id;
     check('Flaggen: Bauflächen nicht im öffentlichen State', !('boards' in fg()));
-    let spectatorSawBoard = false;
-    spectator.once('flaggenView', view => { spectatorSawBoard = Object.keys(view.boards).length > 0; });
+    let flaggenSpectatorView = null;
+    spectator.once('flaggenView', view => { flaggenSpectatorView = view; });
+    const adminViewPromise = once(admin, 'flaggenView');
+    admin.emit('getFlaggenView');
+    const adminFlaggenView = await adminViewPromise;
+    check('Flaggen: Admin erhält keine Bauflächen', Object.keys(adminFlaggenView.boards).length === 0);
+    let adminReceivedLiveView = false;
+    admin.once('flaggenView', () => { adminReceivedLiveView = true; });
     const flaggenPlayerViewPromise = once(player, 'flaggenView');
-    const flaggenAdminViewPromise = once(admin, 'flaggenView');
     player.emit('playerUpdateFlaggenBoard', { placements: [
         { id: 'a', elementId: kubaElement, x: 0.4, y: 2, rotation: 450, zIndex: 3 },
         { id: 'b', elementId: 'gibt-es-nicht', x: 0.5, y: 0.5 },
         { id: 'c', elementId: kubaElement, x: 'abc', y: 0.5 }
     ] });
     const flaggenPlayerView = await flaggenPlayerViewPromise;
-    const flaggenAdminView = await flaggenAdminViewPromise;
     const placed = flaggenPlayerView.boards['Team 1'].placements;
     check('Flaggen: Platzierungen werden geprüft', placed.length === 2 && placed[0].y === 1 && placed[0].rotation === 90 && placed[1].x === 0.5);
-    check('Flaggen: Admin sieht die Bauflächen live', flaggenAdminView.boards['Team 1'].placements.length === 2);
+    check('Flaggen: Spieler sieht nur die eigene Baufläche', Object.keys(flaggenPlayerView.boards).length === 1 && flaggenPlayerView.boards['Team 1']);
     await sleep(150);
-    check('Flaggen: Zuschauer sieht vor dem Aufdecken keine Bauflächen', spectatorSawBoard === false);
+    check('Flaggen: Zuschauer sieht beide Bauflächen live, Original bleibt geheim',
+        flaggenSpectatorView && Object.keys(flaggenSpectatorView.boards).length === 2
+        && flaggenSpectatorView.boards['Team 1'].placements.length === 2
+        && !('targetFlag' in flaggenSpectatorView));
+    check('Flaggen: Admin bekommt keine Live-Bauflächen', !adminReceivedLiveView);
     admin.emit('adminToggleFlaggenLock');
     await sleep(150);
     check('Flaggen: Admin sperrt das Bauen', fg().buildingLocked === true);

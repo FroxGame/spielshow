@@ -83,7 +83,7 @@ Die Spieleliste hat eine einzige Quelle: `server/registry.js`. Die Shells laden 
 | 10 | DRUDEL | image-guess | Buzzer | Bild erraten (Konfiguration) |
 | 11 | MERKEN | merken | Merkphase endet per Admin-Button, max. 7 | eigenes Limit, Phasenwechsel |
 | 12 | REALITAET | realitaet | Runde endet per Admin-Button, ohne Limit | einfache Runden |
-| 13 | FLAGGEN | flaggen | Bauen per Drag, Bauen sperren per Admin-Button, Original und Bauflächen privat bis zum Aufdecken (`flaggenView`). `flaggen.json` wird mit `node tools/flaggen-builder.js` erzeugt (Flaggen in `tools/flaggen-data.js`, Bauteile in `tools/flaggen-parts.js`, Ablenker im Builder) | komplexe Spielereingaben |
+| 13 | FLAGGEN | flaggen | Admin steuert Runde und Baumeister, sieht keine Bauflächen; Zuschauer sehen beide live, Spieler nur die eigene; Original bis zum Aufdecken geheim (`flaggenView`). `flaggen.json` wird mit `node tools/flaggen-builder.js` erzeugt (Flaggen in `tools/flaggen-data.js`, Bauteile in `tools/flaggen-parts.js`, Ablenker im Builder) | komplexe Spielereingaben |
 ode tools/flaggen-builder.js erzeugt (Flaggen in 	ools/flaggen-data.js, Bauteile in 	ools/flaggen-parts.js, Ablenker im Builder) | komplexe Spielereingaben |
 | 14 | BUCHSTABENSALAT | buchstabensalat | Buzzer, Schritt-Takt, Lösung im Server | **Buzzer + Spiel-Takt (beste Vorlage)** |
 | 15 | TEEKESSELCHEN | teekesselchen | Beide Teams gleichzeitig, je Team Spieler 1 = Bedeutung 1, Spieler 2 = Bedeutung 2 (privat), jeder trägt ein Wort ein, Admin gibt frei (Teampartner sehen sich), Buzzer | **private Daten pro Spieler, Phasen** |
