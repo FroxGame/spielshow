@@ -498,7 +498,10 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     admin.emit('adminStartDiagrammeRound', { diagramId: diagrams[0].id });
     await sleep(150);
     const dg = () => admin.state.diagrammeGame;
-    check('Diagramme: nur erste Hälfte im State, Lösung verborgen', dg().visibleValues.length === dg().shownCount && dg().solution === null && !('values' in dg()));
+    const dgShownExpected = Math.floor(diagrams[0].values.length / 4);
+    check('Diagramme: erstes Viertel vorgegeben, Rest zeichnbar und Lösung verborgen', dg().shownCount === dgShownExpected
+        && dg().visibleValues.length === dgShownExpected && diagrams[0].values.length - dg().shownCount === Math.ceil(diagrams[0].values.length * 3 / 4)
+        && dg().solution === null && !('values' in dg()));
     check('Diagramme: Spieler ist automatisch Zeichner', dg().painters['Team 1'] === player.id);
     const dgHidden = diagrams[0].values.length - dg().shownCount;
     player.emit('playerDiagrammeStroke', { start: true, points: [{ i: 0, v: 0.5 }, { i: 1, v: 0.6 }, { i: 99999, v: 0.1 }, { i: 2, v: 'x' }, { i: 3, v: 7 }] });
@@ -603,6 +606,23 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     admin.emit('adminStartGame', 'FLAGGEN');
     const flaggenData = await new Promise(resolve => { admin.once('receiveFlaggenData', resolve); admin.emit('getFlaggenData'); });
     check('Flaggen: viele Länder vorhanden (u. a. Kuba)', flaggenData.rounds.length >= 30 && flaggenData.rounds.some(round => round.id === 'kuba'));
+    const easyFlaggenRounds = flaggenData.rounds.filter(round => ['Sehr leicht', 'Leicht'].includes(round.difficulty));
+    const hasRotatedStripeDuplicates = round => {
+        const seen = new Set();
+        return round.elements.some(element => {
+            const part = element.id.slice(round.id.length + 1).match(/^(sh|sv|bh|bv)-([a-f0-9]+)-(.+)$/);
+            if (!part) return false;
+            const key = `${part[1][0]}|${part[2]}|${part[3]}`;
+            if (seen.has(key)) return true;
+            seen.add(key);
+            return false;
+        });
+    };
+    check('Flaggen: leichte Pools enthalten keine drehbaren Streifen-Duplikate',
+        easyFlaggenRounds.length > 0 && easyFlaggenRounds.every(round => !hasRotatedStripeDuplicates(round)));
+    const franceFlaggen = easyFlaggenRounds.find(round => round.id === 'frankreich');
+    check('Flaggen: leichte Pools haben zusätzliche plausible Ablenker',
+        franceFlaggen && franceFlaggen.elements.length > 8);
     admin.emit('adminStartFlaggenRound', { roundId: 'unbekannt' });
     await sleep(100);
     check('Flaggen: unbekannte Runde wird ignoriert', admin.state.flaggenGame.phase === 'IDLE');
@@ -613,12 +633,19 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     check('Flaggen: Original bleibt bis zum Aufdecken im Server', fg().targetFlag === null && fg().elements.length > 0);
     const kubaElement = fg().elements[0].id;
     check('Flaggen: Bauflächen nicht im öffentlichen State', !('boards' in fg()));
+    const spectatorInitialFlaggenViewPromise = once(spectator, 'flaggenView');
+    spectator.emit('getFlaggenView');
+    const spectatorInitialFlaggenView = await spectatorInitialFlaggenViewPromise;
+    check('Flaggen: Zuschauer sieht Original schon während des Bauens',
+        spectatorInitialFlaggenView.targetFlag === flaggenData.rounds.find(round => round.id === 'kuba').targetFlag
+        && fg().targetFlag === null);
     let flaggenSpectatorView = null;
     spectator.once('flaggenView', view => { flaggenSpectatorView = view; });
     const adminViewPromise = once(admin, 'flaggenView');
     admin.emit('getFlaggenView');
     const adminFlaggenView = await adminViewPromise;
-    check('Flaggen: Admin erhält keine Bauflächen', Object.keys(adminFlaggenView.boards).length === 0);
+    check('Flaggen: Admin erhält weder Bauflächen noch Original über flaggenView',
+        Object.keys(adminFlaggenView.boards).length === 0 && !('targetFlag' in adminFlaggenView));
     let adminReceivedLiveView = false;
     admin.once('flaggenView', () => { adminReceivedLiveView = true; });
     const flaggenPlayerViewPromise = once(player, 'flaggenView');
@@ -632,10 +659,12 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     check('Flaggen: Platzierungen werden geprüft', placed.length === 2 && placed[0].y === 1 && placed[0].rotation === 90 && placed[1].x === 0.5);
     check('Flaggen: Spieler sieht nur die eigene Baufläche', Object.keys(flaggenPlayerView.boards).length === 1 && flaggenPlayerView.boards['Team 1']);
     await sleep(150);
-    check('Flaggen: Zuschauer sieht beide Bauflächen live, Original bleibt geheim',
+    check('Flaggen: Zuschauer sieht beide Bauflächen live und nur in der Zuschauersicht das Original',
         flaggenSpectatorView && Object.keys(flaggenSpectatorView.boards).length === 2
         && flaggenSpectatorView.boards['Team 1'].placements.length === 2
-        && !('targetFlag' in flaggenSpectatorView));
+        && typeof flaggenSpectatorView.targetFlag === 'string');
+    check('Flaggen: Spieler bekommt das Original vor dem Aufdecken nicht',
+        !('targetFlag' in flaggenPlayerView) && player.state.flaggenGame.targetFlag === null);
     check('Flaggen: Admin bekommt keine Live-Bauflächen', !adminReceivedLiveView);
     admin.emit('adminToggleFlaggenLock');
     await sleep(150);

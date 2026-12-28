@@ -57,7 +57,7 @@
         if (game.drawingClosed) return 'Das Zeichnen ist beendet.';
         if (diagrammePlayerIsPainter()) {
             return 'Du zeichnest: Halte die Maustaste (oder den Finger) gedrückt und ziehe von links nach rechts durch den grauen Bereich. '
-                + 'Abschnitte kannst du neu übermalen. Ist die Linie am rechten Rand, kannst du sie an 10 Stellen anfassen und nach oben oder unten ziehen (mit der Maus erscheint dort ein Punkt).';
+                + 'Abschnitte kannst du neu übermalen. Ist die Linie am rechten Rand, kannst du sie an 15 Stellen anfassen und nach oben oder unten ziehen (mit der Maus erscheint dort ein Punkt).';
         }
         const painter = state.players[game.painters[me.team]];
         return painter ? `${painter.name} zeichnet für euer Team.` : 'Euer Team hat noch keinen Zeichner.';

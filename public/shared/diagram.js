@@ -78,9 +78,9 @@
     const hiddenPoint = (game, index, v) => ({ x: toX((game.shownCount + index) / (game.xLabels.length - 1)), y: toY(v) });
     const isComplete = values => Array.isArray(values) && values.length > 0 && typeof values[values.length - 1] === 'number';
 
-    const MAX_CONTROL_POINTS = 10;
+    const MAX_CONTROL_POINTS = 15;
 
-    /** Stellen, an denen man die fertige Linie anfassen kann: hoechstens 10, gleichmaessig verteilt, die letzte ist der rechte Rand. */
+    /** Stellen, an denen man die fertige Linie anfassen kann: hoechstens 15, gleichmaessig verteilt, die letzte ist der rechte Rand. */
     function controlIndices(hiddenCount) {
         const count = Math.min(MAX_CONTROL_POINTS, hiddenCount);
         return Array.from({ length: count }, (_, j) => Math.round(((j + 1) * hiddenCount) / count) - 1);
@@ -123,7 +123,7 @@
     /**
      * Erzeugt ein Diagramm auf dem Canvas.
      * render({ game, drawings, solution, colors, handlesTeam, activeHandle }): game = Spielstate, drawings = Werte je Team (Array je Zeitpunkt
-     * der zweiten Haelfte, null = nicht gezeichnet), solution = alle Werte oder null, colors = Teamfarben,
+     * der noch zu zeichnenden Punkte, null = nicht gezeichnet), solution = alle Werte oder null, colors = Teamfarben,
      * handlesTeam = Team, dessen fertige Linie anfassbar ist, activeHandle = Index des gerade angefassten Punkts (optional).
      * locate(event) rechnet einen Zeigerpunkt in Canvas-Koordinaten und { u, v } um.
      * nearestHandle(game, values, located, radiusCssPx) liefert den Index des Griffs unter dem Zeiger oder null.
@@ -194,7 +194,7 @@
      * - Gedrueckt halten und ueber den grauen Bereich ziehen. Die Linie startet am letzten gezeichneten Punkt
      *   (oder am Startpunkt des Diagramms). Wer weiter rechts beginnt, bekommt die Luecke geradlinig gefuellt.
      * - Abschnitte lassen sich durch erneutes Ziehen neu uebermalen.
-     * - Hat die Linie den rechten Rand erreicht, lassen sich 10 Stellen der Linie anfassen und senkrecht ziehen (die Werte
+     * - Hat die Linie den rechten Rand erreicht, lassen sich 15 Stellen der Linie anfassen und senkrecht ziehen (die Werte
      *   dazwischen ziehen weich mit, die Nachbarstellen bleiben stehen). Der Punkt erscheint nur beim Ueberfahren/Anfassen.
      * Optionen: chart (createDiagramChart), canvas, getGame(), getDrawing() (Stand vom Server fuer das eigene Team),
      * canEdit(), send({ start, points: [{ i, v }] }). Rueckgabe: current() = Werte zum Zeichnen,

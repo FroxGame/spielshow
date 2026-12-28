@@ -9,21 +9,21 @@ const MAX_UNDO_STEPS = 100;
 const MIN_VALUES = 6;
 
 /**
- * Diagramme: Die Spieler sehen die erste Haelfte eines Diagramms und zeichnen die zweite Haelfte weiter.
+ * Diagramme: Die Spieler sehen das erste Viertel eines Diagramms und zeichnen die restlichen drei Viertel weiter.
  * Pro Team zeichnet ein Spieler: Maus oder Finger gedrueckt halten und ueber den Bereich ziehen. Pro Zeitpunkt
- * der zweiten Haelfte gibt es einen Wert, das Ziehen setzt die Werte unter der Linie. Abschnitte lassen sich
+ * der restlichen Punkte gibt es einen Wert, das Ziehen setzt die Werte unter der Linie. Abschnitte lassen sich
  * neu uebermalen, und ist die Linie am rechten Rand angekommen, kann man einzelne Punkte senkrecht nachziehen.
  * Nach dem Schliessen (Admin) sind keine Aenderungen mehr moeglich. Fehlt am Ende ein Stueck, gilt eine waagerechte
  * Linie vom letzten Wert bis zum rechten Rand (Bewertung im Server, Darstellung im Client).
- * Der Server bewertet die Abweichung vom Original (mittlere absolute Abweichung ueber die Zeichenhaelfte,
+ * Der Server bewertet die Abweichung vom Original (mittlere absolute Abweichung ueber die gezeichneten Punkte,
  * in Prozent der Achsenhoehe). Der Admin vergibt die Punkte selbst.
  *
  * Inhalte: diagramme.json (nur Admin-Event), Array aus
  *   { id, title, yLabel, unit, source, xLabels: [...], values: [...], yMin, yMax, shownCount? }
  * xLabels und values sind gleich lang und gleichmaessig verteilt. shownCount (optional) = Anzahl der
- * vorgegebenen Punkte, Standard ist die Haelfte. Die Loesung (values) bleibt privat im Server.
+ * vorgegebenen Punkte, Standard ist das erste Viertel. Die Loesung (values) bleibt privat im Server.
  * Zeichnungen sind privat: Admin und Zuschauer sehen alles live, Spieler nur die des eigenen Teams,
- * bis der Admin aufdeckt. Wire-Format der Zeichnung: Array mit einem Wert je Zeitpunkt der zweiten Haelfte,
+ * bis der Admin aufdeckt. Wire-Format der Zeichnung: Array mit einem Wert je nicht vorgegebenem Zeitpunkt,
  * jeweils v = 0..1 (Hoehe) oder null (noch nicht gezeichnet). Index 0 ist der erste Punkt nach dem Startpunkt.
  */
 module.exports = function createDiagrammeGame(ctx) {
@@ -49,8 +49,8 @@ module.exports = function createDiagrammeGame(ctx) {
     const readDiagrams = () => utils.readJsonArray(diagramsPath, isValidDiagram);
 
     function shownCountOf(diagram) {
-        const count = Number.isInteger(diagram.shownCount) ? diagram.shownCount : Math.floor(diagram.values.length / 2);
-        return clamp(count, 2, diagram.values.length - 2);
+        const count = Number.isInteger(diagram.shownCount) ? diagram.shownCount : Math.floor(diagram.values.length / 4);
+        return clamp(count, 1, diagram.values.length - 2);
     }
 
     const toV = (diagram, value) => (value - diagram.yMin) / (diagram.yMax - diagram.yMin);

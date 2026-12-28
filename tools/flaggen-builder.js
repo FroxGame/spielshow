@@ -2,8 +2,9 @@
 /**
  * Baut flaggen.json fuer das Spiel "Flaggen bauen" aus tools/flaggen-data.js (Flaggen) und
  * tools/flaggen-parts.js (Bauteile). Aufruf:  node tools/flaggen-builder.js
- * Zu jeder Flagge kommen viele Ablenker in den Pool: wenige Beinahe-Treffer der echten Teile (andere Groesse,
+ * Zu jeder Flagge kommen viele Ablenker in den Pool: Beinahe-Treffer der echten Teile (andere Groesse,
  * Form oder Zackenzahl, nie nur ein anderer Farbton) und viele ganz falsche Farben und Symbole (keine Kreise).
+ * Leichte Flaggen erhalten zwei passende Beinahe-Treffer; drehbare Streifenvarianten werden dort nicht doppelt angeboten.
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,9 +15,11 @@ const {
 const { FLAGS } = require('./flaggen-data');
 
 const MAX_NEAR_MISSES = 1;
+const MAX_EASY_NEAR_MISSES = 2;
 const DECOY_STRIPE_COUNT = 2;
 const DECOY_SYMBOL_COUNT = 2;
 const DIFFICULTY_ORDER = ['Sehr leicht', 'Leicht', 'Mittel', 'Schwer', 'Sehr schwer'];
+const EASY_DIFFICULTIES = new Set(['Sehr leicht', 'Leicht']);
 const FRACTIONS = [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]];
 
 /* ---------- Beinahe-Treffer ---------- */
@@ -27,14 +30,14 @@ const otherFraction = fraction => FRACTIONS.find(entry => fractionText(entry) !=
  * Falsche Varianten eines echten Teils in der Form, nicht im Farbton: anderer Bruchteil, andere Ausrichtung,
  * andere Groesse oder Zackenzahl. Aehnliche Farbtoene waeren kein fairer Ablenker.
  */
-function variantsOf(part) {
+function variantsOf(part, avoidRotatedDuplicates) {
     const s = part.spec;
     if (!s) return [];
     switch (s.kind) {
-        case 'sh': return [stripeH(s.col, otherFraction(s.fraction)), stripeV(s.col, s.fraction)];
-        case 'sv': return [stripeV(s.col, otherFraction(s.fraction)), stripeH(s.col, s.fraction)];
-        case 'bh': return [barH(s.col, s.t * 1.7), barV(s.col, s.t)];
-        case 'bv': return [barV(s.col, s.t * 1.7), barH(s.col, s.t)];
+        case 'sh': return [stripeH(s.col, otherFraction(s.fraction)), ...(avoidRotatedDuplicates ? [] : [stripeV(s.col, s.fraction)])];
+        case 'sv': return [stripeV(s.col, otherFraction(s.fraction)), ...(avoidRotatedDuplicates ? [] : [stripeH(s.col, s.fraction)])];
+        case 'bh': return [barH(s.col, s.t * 1.7), ...(avoidRotatedDuplicates ? [] : [barV(s.col, s.t)])];
+        case 'bv': return [barV(s.col, s.t * 1.7), ...(avoidRotatedDuplicates ? [] : [barH(s.col, s.t)])];
         case 'sq': return [square(s.col, s.size * 0.7)];
         case 'd': return [star(s.col, s.r)];
         case 'ps': return [polyStar(s.col, s.R * 1.5, s.count, s.ratio, s.label), polyStar(s.col, s.R, s.count === 5 ? 6 : 5, s.ratio, 'Stern (anders)')];
@@ -46,21 +49,27 @@ function variantsOf(part) {
     }
 }
 
-const shapeOf = part => `${part.key.split('|')[0]}|${part.hex}`;
+function shapeOf(part, ignoreOrientation = false) {
+    const [kind, hex, size] = part.key.split('|');
+    if (ignoreOrientation && (kind === 'sh' || kind === 'sv')) return `stripe|${hex}|${size}`;
+    if (ignoreOrientation && (kind === 'bh' || kind === 'bv')) return `bar|${hex}|${size}`;
+    return `${kind}|${part.hex}`;
+}
 
 /**
  * Reihum je ein Beinahe-Treffer pro echtem Teil. Varianten, die wie ein vorhandenes Teil aussehen
  * (gleiche Form und Farbe, nur anders gross), werden uebersprungen, damit der Pool nicht voller Zwillinge ist.
  */
-function pickNearMisses(used) {
-    const seen = new Set(used.map(shapeOf));
-    const lists = used.map(variantsOf);
+function pickNearMisses(used, maxCount = MAX_NEAR_MISSES, avoidRotatedDuplicates = false) {
+    const seen = new Set(used.map(part => shapeOf(part, avoidRotatedDuplicates)));
+    const lists = used.map(part => variantsOf(part, avoidRotatedDuplicates));
     const picked = [];
-    for (let round = 0; round < 3 && picked.length < MAX_NEAR_MISSES; round++) {
+    for (let round = 0; round < 3 && picked.length < maxCount; round++) {
         for (const list of lists) {
             const candidate = list[round];
-            if (!candidate || seen.has(shapeOf(candidate)) || picked.length >= MAX_NEAR_MISSES) continue;
-            seen.add(shapeOf(candidate));
+            const shape = candidate && shapeOf(candidate, avoidRotatedDuplicates);
+            if (!candidate || seen.has(shape) || picked.length >= maxCount) continue;
+            seen.add(shape);
             picked.push(candidate);
         }
     }
@@ -182,7 +191,9 @@ function buildRound(flag, index) {
     placements.forEach(([part]) => { if (!used.some(entry => entry.key === part.key)) used.push(part); });
     const extras = flag.extras ? flag.extras() : [];
     const known = [...used, ...extras];
-    const nearMisses = pickNearMisses(used).filter(part => !extras.some(extra => extra.key === part.key));
+    const isEasy = EASY_DIFFICULTIES.has(flag.difficulty);
+    const maxNearMisses = isEasy ? MAX_EASY_NEAR_MISSES : MAX_NEAR_MISSES;
+    const nearMisses = pickNearMisses(used, maxNearMisses, isEasy).filter(part => !extras.some(extra => extra.key === part.key));
     const randomDecoys = flag.shapeDecoys ? pickShapeDecoys(used, index) : pickRandomDecoys([...known, ...nearMisses], index);
     const parts = seededShuffle([...used, ...extras, ...nearMisses, ...randomDecoys], index + 1);
     return {

@@ -92,7 +92,7 @@
         z-index: 50;
     }
 
-    /* Center Section (Pool during build, Target Flag on reveal) */
+    /* Center Section (Target Flag and build elements) */
     .flaggen-center-box {
         display: flex;
         flex-direction: column;
@@ -139,7 +139,7 @@
         height: 50px;
     }
 
-    /* Target Flag Display upon reveal */
+    /* Target Flag Display */
     .flaggen-center-target-wrap {
         width: 100%;
         display: flex;
@@ -191,14 +191,14 @@
         <div class="flaggen-center-box">
             <div id="flaggenCenterTitle" style="font-size: 0.85rem; color: #a4b0be; text-transform: uppercase; font-weight: bold; margin-bottom: 8px;">Elemente-Pool</div>
             
-            <!-- When Building: Show Pool of Elements -->
-            <div id="flaggenCenterPool" class="flaggen-center-pool"></div>
-
-            <!-- When Revealed: Show Official Target Flag -->
+            <!-- The spectator always sees the target flag during an active round. -->
             <div id="flaggenCenterTarget" class="flaggen-center-target-wrap" style="display: none;">
                 <div style="font-size: 0.95rem; font-weight: bold; color: #ffd166;">Offizielles Original</div>
                 <div id="flaggenSpecTargetFlag" class="flaggen-spec-target-flag"></div>
             </div>
+
+            <!-- During building, show the available elements below the target flag. -->
+            <div id="flaggenCenterPool" class="flaggen-center-pool"></div>
         </div>
 
         <!-- Team 2 -->
@@ -321,7 +321,7 @@
         if (tag1) tag1.textContent = p1 ? `Baumeister: ${p1.name}` : '';
         if (tag2) tag2.textContent = p2 ? `Baumeister: ${p2.name}` : '';
 
-        // Center elements pool vs target flag
+        // Center target flag and available elements
         const centerTitle = document.getElementById('flaggenCenterTitle');
         const centerPool = document.getElementById('flaggenCenterPool');
         const centerTarget = document.getElementById('flaggenCenterTarget');
@@ -329,6 +329,9 @@
 
         const elements = game.elements || [];
         const boards = flaggenSpecView.boards || {};
+        const targetFlag = flaggenSpecView.targetFlag || game.targetFlag;
+        if (targetFlagEl) targetFlagEl.innerHTML = targetFlag || '';
+        if (centerTarget) centerTarget.style.display = targetFlag ? 'flex' : 'none';
 
         const c1 = document.getElementById('flaggenSpecCanvas1');
         const c2 = document.getElementById('flaggenSpecCanvas2');
@@ -341,11 +344,9 @@
             if (curtain1) curtain1.style.display = 'none';
             if (curtain2) curtain2.style.display = 'none';
 
-            // 2. Center shows official target flag
+            // 2. Center shows the official target flag
             if (centerTitle) centerTitle.textContent = game.country || 'Original-Flagge';
             if (centerPool) centerPool.style.display = 'none';
-            if (centerTarget) centerTarget.style.display = 'flex';
-            if (targetFlagEl && game.targetFlag) targetFlagEl.innerHTML = game.targetFlag;
 
             // 3. Render both teams' built flags
             renderSpecPieces(c1, (boards[t1] || {}).placements || [], elements);
@@ -357,10 +358,9 @@
             if (curtain1) curtain1.style.display = 'none';
             if (curtain2) curtain2.style.display = 'none';
 
-            // 2. Center shows available elements pool
+            // 2. Center shows the target flag above the available elements
             if (centerTitle) centerTitle.textContent = 'Elemente-Pool';
             if (centerPool) centerPool.style.display = 'flex';
-            if (centerTarget) centerTarget.style.display = 'none';
 
             renderSpecPieces(c1, (boards[t1] || {}).placements || [], elements);
             renderSpecPieces(c2, (boards[t2] || {}).placements || [], elements);

@@ -10,8 +10,9 @@ const MAX_Z_INDEX = 1000;
  * Flaggen bauen: Jedes Team baut aus einem Pool von Bauteilen die Flagge eines Landes.
  * Inhalte: flaggen.json, erzeugt mit tools/flaggen-builder.js (Format: { rounds: [{ id, country, difficulty,
  * targetFlag (SVG), elements: [{ id, name, type, defaultWidth, defaultHeight, svg }] }] }).
- * Die Original-Flagge kommt erst beim Aufdecken in den State. Bauflaechen gehen ueber "flaggenView":
- * Zuschauer sehen alle live, Spieler nur das eigene Team; Admins sehen keine Bauflaechen.
+ * Die Original-Flagge bleibt bis zum Aufdecken aus dem State. Zuschauer erhalten sie vorher nur ueber "flaggenView".
+ * Bauflaechen gehen ebenfalls ueber "flaggenView": Zuschauer sehen alle live, Spieler nur das eigene Team;
+ * Admins sehen keine Bauflaechen.
  */
 module.exports = function createFlaggenGame(ctx) {
     const { io, gameState, adminSockets, spectatorSockets, createScores, byTeam, renameKey, emitState, isAdmin, utils } = ctx;
@@ -58,7 +59,10 @@ module.exports = function createFlaggenGame(ctx) {
     function viewFor(socketId) {
         const player = gameState.players[socketId];
         if (adminSockets.has(socketId)) return { boards: {} };
-        if (spectatorSockets.has(socketId) || state().revealed) return { boards };
+        if (spectatorSockets.has(socketId)) {
+            return { boards, targetFlag: state().phase === 'PLAYING' ? targetFlag : null };
+        }
+        if (state().revealed) return { boards };
         if (player && player.team && boards[player.team]) return { boards: { [player.team]: boards[player.team] } };
         return { boards: {} };
     }
