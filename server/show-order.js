@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SHOW_SIZE = 9;
-const DEFAULT_FILE = path.join(__dirname, '..', 'spielreihenfolge.txt');
+const DEFAULT_FILE = path.join(__dirname, '..', 'spielreihenfolge.json');
 
 /** Vergleichsform fuer Namen: ohne Gross-/Kleinschreibung, Umlaute und Sonderzeichen ("Du sagst" = DU_SAGST). */
 const normalize = text => String(text)
@@ -15,8 +15,8 @@ const normalize = text => String(text)
 
 /**
  * Welche Spiele laufen in der aktuellen Spielshow und mit welcher Nummer erscheinen sie in der Intro-Animation?
- * Datei (Standard spielreihenfolge.txt, per Umgebungsvariable SHOW_ORDER_FILE aenderbar): ein Spiel pro Zeile,
- * Zeile 1 = "Spiel 1" ... Zeile 9 = "Spiel 9". Erlaubt sind Spiel-ID oder Titel. Leerzeilen und alles ab "#" zaehlen nicht.
+ * Datei (Standard spielreihenfolge.json, per Umgebungsvariable SHOW_ORDER_FILE aenderbar): JSON-Array mit Spiel-IDs oder Titeln.
+ * Eintrag 1 = "Spiel 1" ... Eintrag 9 = "Spiel 9".
  * Spiele, die nicht in der Datei stehen, bekommen die Nummer 0. Die Datei wird bei jedem Spielstart neu gelesen.
  */
 function createShowOrder(games) {
@@ -29,10 +29,11 @@ function createShowOrder(games) {
 
     function readEntries() {
         try {
-            return fs.readFileSync(filePath, 'utf8')
-                .split(/\r?\n/)
-                .map(line => line.split('#')[0].trim())
-                .filter(Boolean);
+            const entries = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            if (!Array.isArray(entries) || entries.some(entry => typeof entry !== 'string')) {
+                throw new Error('erwartet wird ein JSON-Array aus Spiel-IDs oder Titeln');
+            }
+            return entries.map(entry => entry.trim()).filter(Boolean);
         } catch (error) {
             console.warn(`Spielreihenfolge nicht lesbar (${filePath}): ${error.message}. Alle Spiele bekommen Nummer 0.`);
             return [];

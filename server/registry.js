@@ -63,7 +63,7 @@ function createGames(ctx) {
     return {
         list,
         byId,
-        /** Intro-Animation: Nummer laut spielreihenfolge.txt (1-9), Spiele ausserhalb der Spielshow zeigen 0. */
+        /** Intro-Animation: Nummer laut spielreihenfolge.json (1-9), Spiele ausserhalb der Spielshow zeigen 0. */
         getIntro(id) {
             const game = byId(id);
             return game ? { number: showOrder.numberFor(game.id), name: game.title } : null;

@@ -13,10 +13,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${ok ? '' : ' ' + extra}`); };
 
-// Eigene Spielreihenfolge fuer den Test (die echte spielreihenfolge.txt bleibt unberuehrt)
-const ORDER_FILE = path.join(os.tmpdir(), `spielshow-reihenfolge-test-${process.pid}.txt`);
-const writeOrder = lines => fs.writeFileSync(ORDER_FILE, lines.join('\n'), 'utf8');
-writeOrder(['# Testreihenfolge', 'DU_SAGST', 'unbekanntes spiel   # wird ignoriert', 'Listenwissen        # per Titel', 'du sagst            # doppelt', 'KARTE # Kommentar']);
+// Eigene Spielreihenfolge fuer den Test (die echte spielreihenfolge.json bleibt unberuehrt)
+const ORDER_FILE = path.join(os.tmpdir(), `spielshow-reihenfolge-test-${process.pid}.json`);
+const writeOrder = entries => fs.writeFileSync(ORDER_FILE, JSON.stringify(entries, null, 2), 'utf8');
+writeOrder(['DU_SAGST', 'unbekanntes spiel', 'Listenwissen', 'du sagst', 'KARTE']);
 
 const server = spawn('node', ['server.js'], {
     cwd: path.join(__dirname, '..'),
@@ -165,7 +165,7 @@ const sumScores = scores => Object.values(scores).reduce((a, b) => a + b, 0);
     }
     // Intro-Nummer kommt aus der Spielreihenfolge-Datei: 1-9 fuer eingetragene Spiele, 0 fuer alle anderen
     const introNumber = id => (admin.intros.filter(i => i.screen === id).pop() || {}).number;
-    check('Intro-Nummer: Spiele aus der Reihenfolge-Datei (ID, Titel, Kommentare, Duplikate, Unbekanntes)', introNumber('DU_SAGST') === 1 && introNumber('LISTENWISSEN') === 2 && introNumber('KARTE') === 3);
+    check('Intro-Nummer: JSON-Reihenfolge (ID, Titel, Duplikate, Unbekanntes)', introNumber('DU_SAGST') === 1 && introNumber('LISTENWISSEN') === 2 && introNumber('KARTE') === 3);
     check('Intro-Nummer: alle anderen Spiele zeigen 0', games.filter(g => !['DU_SAGST', 'LISTENWISSEN', 'KARTE'].includes(g.id)).every(g => introNumber(g.id) === 0));
     check('games.json: Spielnummern bleiben die feste Reihenfolge', games.map(g => g.number).join(',') === Array.from({ length: games.length }, (_, i) => i + 1).join(','));
     writeOrder(games.slice(0, 10).map(g => g.id).reverse());

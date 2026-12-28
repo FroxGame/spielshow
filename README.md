@@ -56,7 +56,7 @@ Ein KI-Agent baut ein neues Spiel am besten, wenn er von dir alle Spielregeln un
 ### Das bekommt jedes Spiel automatisch (musst du nicht angeben)
 
 - Start-Button im Admin mit Spielnummer und Name, plus die Intro-Animation
-- **Spielreihenfolge für die Intro-Animation:** In `spielreihenfolge.txt` stehen genau 9 Spiele (eine Zeile pro Spiel, ID oder Titel). Die Animation zeigt dafür Spiel 1 bis 9, alle anderen Spiele zeigen Spiel 0. Die Datei wird bei jedem Spielstart neu gelesen, ein Neustart ist nicht nötig. Die Nummer auf den Start-Buttons im Admin bleibt unverändert.
+- **Spielreihenfolge für die Intro-Animation:** In `spielreihenfolge.json` stehen die IDs oder Titel der bis zu 9 Spiele als JSON-Liste, je Eintrag eine Zeile. Die Animation zeigt dafür Spiel 1 bis 9, alle anderen Spiele zeigen Spiel 0. Die Datei wird bei jedem Spielstart neu gelesen, ein Neustart ist nicht nötig. Die Nummer auf den Start-Buttons im Admin bleibt unverändert.
 - Punkteanzeige je Team für Spieler und Zuschauer
 - Punkte **+1 / -1** je Team im Admin (die Punktevergabe per Admin-Klick ist der Standard)
 - **Reset-Button "Spiel zurücksetzen"** im Admin. Er setzt das ganze Spiel inklusive Punkte auf den Startzustand

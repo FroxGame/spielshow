@@ -102,7 +102,7 @@ Baue das **nicht** in ein Spiel. Es ist für jedes Spiel schon da.
 | Funktion | Wo sichtbar | Wie es funktioniert |
 |----------|-------------|---------------------|
 | Start-Button mit Spielname | Admin | aus `/games.json`, Text "<Nr>. <title> starten" |
-| Intro-Animation (Spielnummer + Name) | Admin, Zuschauer, Spieler mit Team | `adminStartGame` sendet `gameIntro`. Die Nummer kommt aus `spielreihenfolge.txt` (Projektroot): genau 9 Spiele, Zeile 1-9 = "Spiel 1-9", alle anderen Spiele zeigen "Spiel 0". Die Datei wird bei jedem Start neu gelesen (`server/show-order.js`, Pfad per `SHOW_ORDER_FILE` überschreibbar). Ein neues Spiel muss dafür nichts tun, nur in der Datei auftauchen, wenn es in der Show laufen soll |
+| Intro-Animation (Spielnummer + Name) | Admin, Zuschauer, Spieler mit Team | `adminStartGame` sendet `gameIntro`. Die Nummer kommt aus `spielreihenfolge.json` (Projektroot): bis zu 9 Spiele als JSON-Liste, Eintrag 1-9 = "Spiel 1-9", alle anderen Spiele zeigen "Spiel 0". Die Datei wird bei jedem Start neu gelesen (`server/show-order.js`, Pfad per `SHOW_ORDER_FILE` überschreibbar). Ein neues Spiel muss dafür nichts tun, nur in der Datei auftauchen, wenn es in der Show laufen soll |
 | Punkteleiste je Team ("n / max" oder nur "n") | Spieler, Zuschauer | liest `gameState[stateKey].scores` und `maxScore` |
 | Punkte +1 / -1 je Team | Admin | Event `adminAddGamePoint { team, amount }`, begrenzt auf 0..`maxScore` |
 | **Reset-Button "Spiel zurücksetzen"** (mit Rückfrage) | Admin | Event `adminResetGame` → `reset()` des Moduls. **Setzt alles inklusive Punkte auf den Startzustand.** Jedes Spiel hat ihn |
@@ -276,7 +276,7 @@ module.exports = function createMeinBilderSpiel(ctx) {
 
 ### 5.7 Registry
 
-`server/registry.js`: `require('./games/<spiel>')` in `GAME_FACTORIES` an der gewünschten Stelle. Die Position bestimmt nur die Nummer auf dem Start-Button im Admin (`/games.json`). Die Nummer in der Intro-Animation kommt aus `spielreihenfolge.txt`. Trage das neue Spiel dort in die Liste der verfügbaren Spiele (Kommentar) ein. Mehr ist serverseitig nicht nötig.
+`server/registry.js`: `require('./games/<spiel>')` in `GAME_FACTORIES` an der gewünschten Stelle. Die Position bestimmt nur die Nummer auf dem Start-Button im Admin (`/games.json`). Die Nummer in der Intro-Animation kommt aus `spielreihenfolge.json`; dort die Spiel-ID eintragen. Titel oder ID werden vom Loader akzeptiert, aber IDs sind vorzuziehen und in `GAMES.md` dokumentiert. Mehr ist serverseitig nicht nötig.
 
 ## 6. Client-Seiten `public/games/<clientModule>-{admin,player,spectator}.html`
 
@@ -400,6 +400,7 @@ Ein grüner Check ersetzt keinen Blick in den Browser. Sage dem Nutzer, was du *
 
 - `README.md`: Spiel unter "Implementierte Spiele" eintragen.
 - `AGENTS.md`: Spiel in die Tabelle "Bestehende Spiele" aufnehmen. Neue Erkenntnisse unter "Lessons Learned" festhalten.
+- `GAMES.md`: Jedes Spiel mit seiner exakten ID, dem angezeigten Titel und einer kurzen Erklärung eintragen. Die ID muss mit `server/registry.js` übereinstimmen.
 
 ## 10. Abnahme-Checkliste (vor "fertig")
 
